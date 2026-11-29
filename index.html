@@ -218,6 +218,18 @@ input,select,textarea{font-family:inherit;}
 }
 .dash-wrap{max-width:940px;margin:0 auto;}
 .dash-split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:20px;align-items:start;}
+.pie-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 18px 18px;}
+.pie-chart{width:min(100%,230px);}
+.pie-chart svg{width:100%;height:auto;display:block;}
+.pie-legend{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:2px;}
+.pie-legend li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:13px;}
+.pie-legend li:last-child{border-bottom:none;}
+.pie-legend i{width:12px;height:12px;border-radius:3px;flex:0 0 12px;}
+.pie-l-name{flex:1;min-width:0;font-weight:600;display:flex;flex-direction:column;}
+.pie-l-name small{font-weight:400;color:var(--slate-soft);font-size:11.5px;}
+.pie-legend b{min-width:28px;text-align:right;}
+.pie-l-pct{min-width:40px;text-align:right;color:var(--slate-soft);font-size:12px;}
+.pie-footer{width:100%;text-align:center;font-size:12.5px;font-weight:700;background:var(--paper);border-radius:8px;padding:8px 10px;}
 .dash-info td{padding:9px 14px;}
 @media(max-width:900px){.dash-split{grid-template-columns:1fr;}}
 @media(max-width:640px){.sync-pill:not(.is-error){display:none;}}
@@ -372,6 +384,117 @@ tbody tr:last-child td{border-bottom:none;}
 .tab.active{color:var(--moss-deep);border-bottom-color:var(--moss);}
 .tab:hover:not(.active){color:var(--ink);}
 
+
+/* ===== Full-page print preview (screen only — print output is untouched) ===== */
+.pv-zoombar{display:none;}
+@media screen{
+  .modal-overlay.is-preview{padding:0;align-items:stretch;background:#d9dee5;overflow:hidden;}
+  .modal-overlay.is-preview > .modal.is-preview{max-width:none;width:100%;height:100%;border-radius:0;box-shadow:none;background:transparent;display:flex;flex-direction:column;}
+  .modal.is-preview .modal-head{flex:0 0 auto;background:#fff;gap:12px;flex-wrap:wrap;padding:10px 18px;box-shadow:0 1px 0 var(--line),0 2px 8px rgba(27,35,44,0.06);position:relative;z-index:2;}
+  .modal.is-preview .modal-head h3{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 180px;}
+  .modal.is-preview .modal-foot{flex:0 0 auto;background:#fff;padding:10px 18px;box-shadow:0 -1px 0 var(--line),0 -2px 8px rgba(27,35,44,0.06);position:relative;z-index:2;}
+  .modal.is-preview .modal-body.preview-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:28px 24px 40px;background:#d9dee5;-webkit-overflow-scrolling:touch;}
+  .pv-zoombar{display:flex;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:3px;}
+  .pv-zoombar button{border:none;background:none;border-radius:6px;min-width:32px;height:30px;padding:0 8px;font-size:13px;font-weight:600;color:var(--slate);}
+  .pv-zoombar button:hover{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);}
+  .pv-zoombar .pv-pct{min-width:52px;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .pv-zoombar .pv-sep{width:1px;height:18px;background:var(--line);margin:0 3px;}
+  .preview-zoom{width:var(--pv-w);zoom:var(--pv-zoom,1);margin:0 auto;}
+  /* filter / tab controls that sit above a document stay full-size and readable at any zoom */
+  .preview-zoom > .no-print,.preview-zoom > .tabs{zoom:calc(1 / var(--pv-zoom,1));background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;}
+  .preview-zoom .doc-preview,.preview-zoom .adm-pdf,.preview-zoom .adm-full-bleed,.preview-zoom .admission-form-print,
+  .preview-zoom .letter-print,.preview-zoom .notice-print,.preview-zoom .invoice-doc-print,.preview-zoom .protyon-print,
+  .preview-zoom .marksheet-page,.preview-zoom .inv-print-pair{box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .preview-zoom .adm-pdf{border-color:transparent;}
+}
+@media screen and (max-width:640px){
+  .modal.is-preview .modal-head{padding:8px 12px;}
+  .modal.is-preview .modal-foot{padding:8px 12px;flex-wrap:wrap;}
+  .modal.is-preview .modal-body.preview-body{padding:14px 10px 30px;}
+}
+
+/* ===== Admission entry form — official layout ===== */
+.adm-entry{--navy:#1f2f7a;--navy-soft:#dfe4f3;--navy-line:#b9c2e0;font-family:'Noto Sans Bengali','Inter',sans-serif;}
+.adm-e-head{display:flex;align-items:center;gap:18px;background:linear-gradient(#f3f6fb,#eaf0f7);border:1px solid var(--navy-line);border-bottom:4px solid var(--navy);border-radius:4px 4px 0 0;padding:14px 18px;}
+.adm-e-logo{width:78px;height:78px;flex:0 0 78px;display:flex;align-items:center;justify-content:center;}
+.adm-e-logo img{width:100%;height:100%;object-fit:contain;}
+.adm-e-center{flex:1;min-width:0;text-align:center;line-height:1.35;}
+.adm-e-bism{font-size:12px;font-weight:700;color:var(--navy);}
+.adm-e-sname{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2;overflow-wrap:anywhere;}
+.adm-e-sname-en{font-size:13.5px;font-weight:800;color:var(--navy);letter-spacing:0.03em;overflow-wrap:anywhere;}
+.adm-e-addr{font-size:12px;font-weight:600;color:#222;margin-top:3px;}
+.adm-e-est{font-size:12px;font-weight:800;color:#a31515;}
+.adm-e-photo{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.adm-e-photo .form-field{align-items:center;}
+.adm-e-photo .form-field label{font-size:11px;color:var(--navy);}
+.adm-e-photo .photo-box{width:104px;height:124px;border:2px solid var(--navy);border-radius:2px;background:#fff;}
+.adm-e-photo .photo-box:hover{border-color:var(--moss);}
+.adm-e-titlebar{text-align:center;margin:14px 0 4px;}
+.adm-e-titlebar span{display:inline-block;font-size:19px;font-weight:800;color:var(--navy);padding:0 34px 3px;border-bottom:3px solid var(--navy);background:linear-gradient(transparent 60%,#eaf0f7 60%);}
+.adm-e-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:12.5px;border:1px solid var(--navy-line);background:#fafbfe;padding:7px 14px;margin:10px 0 0;border-radius:3px;}
+.adm-e-meta b{color:var(--navy);}
+.adm-e-meta .mono{font-weight:700;letter-spacing:0.02em;}
+.adm-esec{display:flex;align-items:center;margin:24px 0 12px;}
+.adm-esec:first-of-type{margin-top:18px;}
+.adm-esec-pill{background:var(--navy);color:#fff;padding:5px 26px 5px 14px;font-size:14px;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);}
+.adm-esec-pill span{font-weight:400;opacity:0.9;font-size:12.5px;}
+.adm-esec-line{flex:1;border-bottom:2px solid var(--navy);height:0;margin-left:-2px;}
+.adm-sec-body{border:1px solid var(--navy-line);background:#fff;border-radius:3px;padding:16px 16px 18px;position:relative;box-shadow:0 1px 0 rgba(31,47,122,0.04);}
+.adm-sec-body + .adm-sec-body{margin-top:12px;}
+.adm-sub{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--navy-line);}
+.adm-sub span{font-weight:400;color:var(--slate);font-size:12px;}
+.adm-sub .adm-same{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;background:#fff;border:1px solid var(--navy-line);border-radius:20px;padding:3px 11px;}
+.adm-sub + .form-grid,.adm-sub + .table-wrap{margin-top:0;}
+.adm-sub.mt{margin-top:18px;}
+.adm-entry .form-field label{font-size:12px;font-weight:700;color:var(--navy);letter-spacing:0.01em;}
+.adm-entry .form-field input[type=text],.adm-entry .form-field input[type=number],.adm-entry .form-field input[type=date],
+.adm-entry .form-field input[type=email],.adm-entry .form-field input[type=tel],.adm-entry .form-field select{
+  border:1px solid #aab4d4;border-radius:3px;background:#fcfdff;padding:9px 11px;min-height:40px;box-sizing:border-box;
+  box-shadow:inset 0 1px 2px rgba(31,47,122,0.06);transition:border-color .12s,box-shadow .12s,background .12s;
+}
+.adm-entry .form-field input:focus,.adm-entry .form-field select:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(31,47,122,0.14);}
+.adm-entry .form-field input:disabled{background:#eef0f5;color:#6b7480;}
+.adm-entry .form-field input[readonly]{background:#eef1f8 !important;}
+.adm-entry .adm-radio{gap:8px;min-height:40px;}
+.adm-entry .adm-radio label{border:1px solid #aab4d4;border-radius:3px;padding:6px 12px 6px 9px;background:#fcfdff;font-size:13px;font-weight:500;transition:background .12s,border-color .12s;}
+.adm-entry .adm-radio label:hover{border-color:var(--navy);}
+.adm-entry .adm-radio label:has(input:checked){background:var(--navy-soft);border-color:var(--navy);font-weight:700;color:var(--navy);}
+.adm-entry .adm-radio input{accent-color:var(--navy);margin:0;}
+.adm-entry .table-wrap{border:1px solid var(--navy);border-radius:2px;}
+.adm-entry table thead th{background:var(--navy-soft);color:var(--navy);border:1px solid var(--navy);text-transform:none;font-size:12.5px;letter-spacing:0;padding:8px 12px;}
+.adm-entry table tbody td{border:1px solid var(--navy-line);padding:7px 12px;}
+.adm-entry table tbody tr:hover{background:#f6f8fd;}
+.adm-entry table tbody tr:last-child td{border-bottom:1px solid var(--navy-line);}
+.adm-entry .adm-decl{font-size:13.5px;line-height:1.7;margin:0 0 6px;}
+.adm-entry .adm-decl-note{font-size:12px;color:var(--slate-soft);margin:0;}
+.adm-entry .adm-office{border:1.5px solid var(--navy);background:#f7f9fd;}
+@media (max-width:640px){
+  .adm-e-head{flex-wrap:wrap;justify-content:center;padding:12px;}
+  .adm-e-center{flex:1 1 100%;order:3;}
+  .adm-e-sname{font-size:20px;}
+  .adm-entry .form-grid,.adm-entry .form-grid.cols-3{grid-template-columns:1fr;}
+  .adm-entry .form-field.span-2{grid-column:auto;}
+  .adm-sec-body{padding:12px;}
+  .adm-esec-pill{font-size:13px;padding-right:20px;}
+  .adm-sub{flex-wrap:wrap;}
+}
+@media print{ .adm-entry{display:none;} }
+
+/* ===== Dashboard hero ===== */
+.content{overflow-x:clip;}
+.dash-hero{position:relative;border-radius:0;overflow:hidden;width:100vw;max-width:100vw;margin:-26px 0 22px calc(50% - 50vw);min-height:200px;height:clamp(200px,30vw,460px);background:linear-gradient(135deg,var(--moss-deep),var(--moss));box-shadow:var(--shadow-md);}
+.dash-hero img.dash-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.dash-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,20,32,0.78) 0%,rgba(10,20,32,0.25) 45%,rgba(10,20,32,0) 70%);}
+.dash-hero-text{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:14px;padding:18px max(22px,calc(50vw - 470px));color:#fff;}
+.dash-hero-logo{width:64px;height:64px;flex:0 0 64px;border-radius:12px;background:rgba(255,255,255,0.92);padding:5px;object-fit:contain;}
+.dash-hero-name{font-size:clamp(18px,3vw,30px);font-weight:800;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.45);overflow-wrap:anywhere;}
+.dash-hero-sub{font-size:clamp(12px,1.6vw,14px);opacity:0.92;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.5);}
+.dash-hero.no-image{display:flex;align-items:center;justify-content:center;min-height:130px;height:auto;}
+.dash-hero.no-image::after{display:none;}
+.dash-hero.no-image .dash-hero-text{position:static;}
+.hero-photo-field .photo-box{width:100%;height:170px;}
+.hero-photo-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--slate-soft);}
+@media print{.dash-hero{display:none;}}
 /* ===== Modal ===== */
 .modal-overlay{
   position:fixed;inset:0;background:rgba(27,35,44,0.5);
@@ -1241,6 +1364,7 @@ function loadConfig() {
     principalName: "",
     principalSignUrl: "",
     certificateBgUrl: "",
+    heroImageUrl: "",
   };
   try {
     const raw = localStorage.getItem(CONFIG_KEY);
@@ -1514,10 +1638,13 @@ const SHEET_MAP = {
    ========================================================= */
 // Shows a full A4 sheet scaled down (screen only — print is untouched) so the entire page fits
 // inside the preview without scrolling. Scale = min(width fit, height fit), never above 1.
+const PreviewCtx = createContext(false);
 function FitPage({ children }) {
+  const inPreview = useContext(PreviewCtx); // full-page preview has its own zoom toolbar
   const ref = useRef(null);
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
+    if (inPreview) { setZoom(1); return; }
     function recalc() {
       const el = ref.current;
       if (!el) return;
@@ -1531,7 +1658,7 @@ function FitPage({ children }) {
     recalc();
     window.addEventListener("resize", recalc);
     return () => window.removeEventListener("resize", recalc);
-  }, []);
+  }, [inPreview]);
   return (
     <div ref={ref} className="admission-page-wrap" style={{ display: "flex", justifyContent: "center" }}>
       <div className="fit-page-inner" style={{ "--fit-zoom": zoom }}>{children}</div>
@@ -1539,19 +1666,84 @@ function FitPage({ children }) {
   );
 }
 
-function Modal({ title, onClose, children, footer, size }) {
+const PV_STEPS = [0.25, 0.35, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+// `preview` = print-preview mode: the modal becomes a full-screen "document viewer" (gray desk,
+// the page shown at real print layout, zoom toolbar with − / + / Fit / 100% and Ctrl+wheel).
+// Screen only — the print CSS still sees the same overlay > modal > body structure as before.
+function Modal({ title, onClose, children, footer, size, preview }) {
   useEffect(() => {
     document.body.classList.add("modal-open");
     return () => document.body.classList.remove("modal-open");
   }, []);
+  const baseW = size === "xl" ? 1192 : size === "lg" ? 872 : 632; // same content width the doc had in the old popup
+  const bodyRef = useRef(null);
+  const [userZoom, setUserZoom] = useState(null); // null = auto "fit width"
+  const [autoZoom, setAutoZoom] = useState(1);
+  const zoom = userZoom == null ? autoZoom : userZoom;
+  useEffect(() => { if (preview) setUserZoom(null); }, [preview]);
+  useEffect(() => {
+    if (!preview) return;
+    function calc() {
+      const el = bodyRef.current;
+      if (!el) return;
+      const cs = getComputedStyle(el);
+      const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      setAutoZoom(Math.max(0.25, Math.min(1.3, avail / baseW)));
+    }
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, [preview, baseW]);
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  function stepZoom(dir) {
+    const cur = zoomRef.current;
+    const next = dir > 0 ? PV_STEPS.find(v => v > cur + 0.01) : [...PV_STEPS].reverse().find(v => v < cur - 0.01);
+    setUserZoom(next || (dir > 0 ? PV_STEPS[PV_STEPS.length - 1] : PV_STEPS[0]));
+  }
+  const stepRef = useRef(stepZoom);
+  stepRef.current = stepZoom;
+  useEffect(() => {
+    if (!preview) return;
+    const el = bodyRef.current;
+    function onWheel(e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      stepRef.current(e.deltaY < 0 ? 1 : -1);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") onClose();
+      else if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "=")) { e.preventDefault(); stepRef.current(1); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === "-") { e.preventDefault(); stepRef.current(-1); }
+    }
+    if (el) el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => { if (el) el.removeEventListener("wheel", onWheel); window.removeEventListener("keydown", onKey); };
+  }, [preview]);
   const overlay = (
-    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`modal ${size === "xl" ? "modal-xl" : size === "lg" ? "modal-lg" : ""}`}>
+    <div className={`modal-overlay ${preview ? "is-preview" : ""}`} onMouseDown={(e) => { if (!preview && e.target === e.currentTarget) onClose(); }}>
+      <div className={`modal ${size === "xl" ? "modal-xl" : size === "lg" ? "modal-lg" : ""} ${preview ? "is-preview" : ""}`}>
         <div className="modal-head no-print">
           <h3>{title}</h3>
+          {preview && (
+            <div className="pv-zoombar" role="group" aria-label="Zoom">
+              <button type="button" title="Zoom out (Ctrl + −)" onClick={() => stepZoom(-1)}>−</button>
+              <span className="pv-pct">{Math.round(zoom * 100)}%</span>
+              <button type="button" title="Zoom in (Ctrl + +)" onClick={() => stepZoom(1)}>+</button>
+              <span className="pv-sep" />
+              <button type="button" title="Fit to screen width" onClick={() => setUserZoom(null)}>Fit</button>
+              <button type="button" title="Actual size" onClick={() => setUserZoom(1)}>100%</button>
+            </div>
+          )}
           <button className="modal-close" onClick={onClose}><Icon.x /></button>
         </div>
-        <div className="modal-body">{children}</div>
+        <div className={`modal-body ${preview ? "preview-body" : ""}`} ref={bodyRef}>
+          {preview ? (
+            <PreviewCtx.Provider value={true}>
+              <div className="preview-zoom" style={{ "--pv-w": baseW + "px", "--pv-zoom": zoom }}>{children}</div>
+            </PreviewCtx.Provider>
+          ) : children}
+        </div>
         {footer && <div className="modal-foot no-print">{footer}</div>}
       </div>
     </div>
@@ -1679,7 +1871,7 @@ function PrintDocHead({ config, headline, layout }) {
 // Quick single-record printable slip (name/value fields) for a per-row "Print" icon action.
 function SingleRecordPrintModal({ title, config, fields, onClose }) {
   return (
-    <Modal title={title} onClose={onClose}
+    <Modal preview title={title} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <div className="doc-preview">
         <div style={{ textAlign: "center", borderBottom: "2px solid var(--moss-deep)", paddingBottom: 12, marginBottom: 14 }}>
@@ -2514,6 +2706,56 @@ function withinRange(dateStr, range) {
 /* =========================================================
    DASHBOARD
    ========================================================= */
+const PIE_COLORS = ["#4682b4", "#c8963e", "#b8562f", "#2f8f6b", "#7a5aa6", "#d0607e", "#6b7c8a", "#3a9bb0"];
+// Simple SVG pie chart + legend (no library). Slices with 0 are skipped; hover shows a tooltip.
+function PieChart({ data, centerLabel, centerValue, footer }) {
+  const total = data.reduce((a, d) => a + (d.value || 0), 0);
+  const R = 92, C = 100;
+  const pt = (ang, r) => [C + r * Math.cos(ang), C + r * Math.sin(ang)];
+  let acc = -Math.PI / 2;
+  const slices = total > 0 ? data.filter(d => d.value > 0).map(d => {
+    const frac = d.value / total;
+    const start = acc, end = acc + frac * 2 * Math.PI;
+    acc = end;
+    const mid = (start + end) / 2;
+    const [x1, y1] = pt(start, R), [x2, y2] = pt(end, R);
+    const path = frac >= 0.9999 ? null : `M${C},${C} L${x1},${y1} A${R},${R} 0 ${frac > 0.5 ? 1 : 0} 1 ${x2},${y2} Z`;
+    const [lx, ly] = pt(mid, R * 0.62);
+    return { ...d, frac, path, lx, ly };
+  }) : [];
+  return (
+    <div className="pie-wrap">
+      <div className="pie-chart">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Pie chart">
+          {total === 0 && <circle cx={C} cy={C} r={R} fill="var(--paper)" stroke="var(--line)" />}
+          {slices.map(sl => (
+            <g key={sl.label}>
+              {sl.path
+                ? <path d={sl.path} fill={sl.color} stroke="#fff" strokeWidth="2"><title>{`${sl.label}: ${sl.value} (${(sl.frac * 100).toFixed(1)}%)`}</title></path>
+                : <circle cx={C} cy={C} r={R} fill={sl.color}><title>{`${sl.label}: ${sl.value} (100%)`}</title></circle>}
+              {sl.frac >= 0.06 && <text x={sl.lx} y={sl.ly} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="13" fontWeight="700" style={{ pointerEvents: "none" }}>{Math.round(sl.frac * 100)}%</text>}
+            </g>
+          ))}
+          <circle cx={C} cy={C} r="34" fill="#fff" />
+          <text x={C} y={C - 4} textAnchor="middle" fontSize="20" fontWeight="800" fill="var(--ink)">{centerValue}</text>
+          <text x={C} y={C + 13} textAnchor="middle" fontSize="9.5" fill="var(--slate-soft)">{centerLabel}</text>
+        </svg>
+      </div>
+      <ul className="pie-legend">
+        {data.map(d => (
+          <li key={d.label}>
+            <i style={{ background: d.color }} />
+            <span className="pie-l-name">{d.label}{d.sub && <small>{d.sub}</small>}</span>
+            <b className="mono">{d.value || 0}</b>
+            <span className="pie-l-pct">{total ? Math.round((d.value || 0) / total * 100) : 0}%</span>
+          </li>
+        ))}
+      </ul>
+      {footer && <div className="pie-footer">{footer}</div>}
+    </div>
+  );
+}
+
 function Dashboard({ data, config, lang }) {
   const students = data.students || [];
   const teachers = data.teachers || [];
@@ -2586,6 +2828,17 @@ function Dashboard({ data, config, lang }) {
 
   return (
     <div className="dash-wrap">
+      <div className={`dash-hero ${config.heroImageUrl ? "" : "no-image"}`}>
+        {config.heroImageUrl && <img className="dash-hero-img" src={config.heroImageUrl} alt="" />}
+        <div className="dash-hero-text">
+          {config.schoolLogo && <img className="dash-hero-logo" src={config.schoolLogo} alt="" />}
+          <div style={{ minWidth: 0 }}>
+            <div className="dash-hero-name">{config.schoolNameBn || config.schoolNameEn || config.schoolName || ""}</div>
+            {(config.schoolNameBn && config.schoolNameEn) && <div className="dash-hero-sub">{config.schoolNameEn}</div>}
+            {(config.schoolAddressBn || config.schoolAddress) && <div className="dash-hero-sub">{config.schoolAddressBn || config.schoolAddress}</div>}
+          </div>
+        </div>
+      </div>
       <div className="card card-flush" style={{ marginBottom: 20 }}>
         <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>School Information</h3>
         <div className="table-wrap">
@@ -2608,48 +2861,25 @@ function Dashboard({ data, config, lang }) {
       </div>
 
       <div className="dash-split">
-      <div className="card card-flush">
-        <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>Teacher Information</h3>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th style={num}>Men</th><th style={num}>Women</th><th style={num}>Total</th></tr></thead>
-            <tbody>
-              <tr>
-                <td style={num} className="mono">{teacherMale}</td>
-                <td style={num} className="mono">{teacherFemale}</td>
-                <td style={{ ...num, fontWeight: 700 }} className="mono">{currentTeachers.length}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div className="card" style={{ padding: 0 }}>
+        <h3 style={{ fontSize: 15, padding: "16px 18px 4px" }}>Teacher Information</h3>
+        <PieChart
+          centerLabel="Total" centerValue={currentTeachers.length}
+          data={[
+            { label: "Men", value: teacherMale, color: "#4682b4" },
+            { label: "Women", value: teacherFemale, color: "#d0607e" },
+          ]} />
       </div>
 
-      <div className="card card-flush">
-        <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>Class-wise Information</h3>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Class Name</th><th style={num}>Boys</th><th style={num}>Girls</th><th style={num}>Total</th></tr></thead>
-            <tbody>
-              {classList.map(c => {
-                const r = classRows[c] || { boys: 0, girls: 0, total: 0 };
-                return (
-                  <tr key={c}>
-                    <td>{classLabel(c)}</td>
-                    <td style={num} className="mono">{r.boys}</td>
-                    <td style={num} className="mono">{r.girls}</td>
-                    <td style={num} className="mono">{r.total}</td>
-                  </tr>
-                );
-              })}
-              <tr style={totalRowStyle}>
-                <td>Total</td>
-                <td style={num} className="mono">{totalBoys}</td>
-                <td style={num} className="mono">{totalGirls}</td>
-                <td style={num} className="mono">{totalAll}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div className="card" style={{ padding: 0 }}>
+        <h3 style={{ fontSize: 15, padding: "16px 18px 4px" }}>Class-wise Information</h3>
+        <PieChart
+          centerLabel="Students" centerValue={totalAll}
+          data={classList.map((c, i) => {
+            const r = classRows[c] || { boys: 0, girls: 0, total: 0 };
+            return { label: classLabel(c), value: r.total, color: PIE_COLORS[i % PIE_COLORS.length], sub: `Boys ${r.boys} · Girls ${r.girls}` };
+          })}
+          footer={`Total ${totalAll} — Boys ${totalBoys} · Girls ${totalGirls}`} />
       </div>
       </div>
     </div>
@@ -2999,7 +3229,7 @@ function StudentAgeModal({ students, promotions, config, onClose }) {
   const headline = `Student Age List — ${className || "All Classes"} — ${gender || "All Genders"} — ${age === "" ? "" : age + " Years"}`;
 
   return (
-    <Modal title="Student Age List" onClose={onClose} size="lg"
+    <Modal preview title="Student Age List" onClose={onClose} size="lg"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn btn-primary" onClick={() => window.print()} disabled={age === "" || rows.length === 0}><Icon.print />Print</button>
@@ -3871,7 +4101,7 @@ function InvoiceListPrintModal({ invoices, students, config, onClose }) {
   function handlePrint() { window.print(); }
 
   return (
-    <Modal title="Print Invoice List" onClose={onClose} size="lg"
+    <Modal preview title="Print Invoice List" onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button>{rows.length > 0 && <button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button>}</>}>
       <div className="tabs no-print" style={{ marginBottom: 16 }}>
         <button className={`tab ${mode === "class" ? "active" : ""}`} onClick={() => setMode("class")}>By Class</button>
@@ -4257,7 +4487,7 @@ function StudentInvoiceModal({ students, initialStudent, config, feeRules, invoi
   }
 
   return (
-    <Modal title="Fee Invoice" onClose={onClose} size="xl"
+    <Modal preview={showPrint} title="Fee Invoice" onClose={onClose} size="xl"
       footer={selected && !showPrint ? (
         <>
           <button className="btn" onClick={() => { setSelected(null); setPayAmounts({}); setWaiverAmounts({}); }}>← Search Another Student</button>
@@ -4381,7 +4611,7 @@ function SavedInvoicePrintModal({ invoice, config, onClose }) {
   }
 
   return (
-    <Modal title={`Invoice — ${invoice.studentName}`} onClose={onClose} size="xl"
+    <Modal preview title={`Invoice — ${invoice.studentName}`} onClose={onClose} size="xl"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn" disabled={!!busy} onClick={() => handleImage("download")}><Icon.download />{busy === "download" ? "Preparing…" : "Download Image"}</button>
@@ -4428,14 +4658,42 @@ function admAddrLine(s, prefix) {
   return ADDRESS_FIELDS.map(f => s[addrKey(prefix, f)] && `${ADM_ADDR_LABEL[f]}: ${s[addrKey(prefix, f)]}`).filter(Boolean).join(", ");
 }
 // One printed "label : ______" item. `f` = flex weight (width share), `w` = fixed width in mm.
-function AdmL({ label, value, f = 1, w }) {
+// Value that always stays on ONE line: if the text is wider than its box, the font shrinks
+// (down to a readable minimum) until it fits — so long addresses are never cut off or wrapped.
+function AdmFitVal({ children }) {
+  const ref = useRef(null);
+  const fit = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize) || 11;
+    let guard = 0;
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > 6 && guard++ < 60) {
+      size -= 0.25;
+      el.style.fontSize = size + "px";
+    }
+  }, []);
+  useLayoutEffect(fit);
+  useEffect(() => {
+    const again = () => fit();
+    window.addEventListener("resize", again);
+    window.addEventListener("beforeprint", again);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    return () => { window.removeEventListener("resize", again); window.removeEventListener("beforeprint", again); };
+  }, [fit]);
+  return <span className="av av-fit" ref={ref}>{children}</span>;
+}
+function AdmL({ label, value, f = 1, w, fit }) {
   return (
     <span className="al" style={w ? { flex: `0 0 ${w}mm` } : { flex: f }}>
-      <span className="alb">{label} :</span><span className="av">{value}</span>
+      <span className="alb">{label} :</span>{fit ? <AdmFitVal>{value}</AdmFitVal> : <span className="av">{value}</span>}
     </span>
   );
 }
 function AdmOpt({ on, children }) { return <span className="aopt"><i className={"cb" + (on ? " on" : "")} />{children}</span>; }
+function EntrySec({ no, bn, en, first }) {
+  return <div className="adm-esec" style={first ? { marginTop: 16 } : undefined}><span className="adm-esec-pill"><b>{no}. {bn}</b> <span>({en})</span></span><span className="adm-esec-line" /></div>;
+}
 function AdmSec({ no, bn, en }) {
   return <div className="asec"><span className="asec-pill"><b>{no}. {bn}</b> <span>({en})</span></span><span className="asec-line" /></div>;
 }
@@ -4489,8 +4747,8 @@ function AdmissionFormPrint({ student, config }) {
         <div className="ar"><AdmL label="মাতার নাম (বাংলা)" value={s.motherName} /><AdmL label="মাতার নাম (ইংরেজি)" value={s.motherNameEn} /></div>
         <div className="ar"><AdmL label="মাতার এনআইডি নম্বর" value={toBnDigits(s.motherNid)} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.motherPhone)} /><AdmL label="মাতার পেশা" value={s.motherOccupation} /></div>
         <div className="ar"><AdmL label="অভিভাবকের নাম (যদি প্রযোজ্য)" value={s.guardianName} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.guardianPhone)} /><AdmL label="ভাইবোনের সংখ্যা" value={toBnDigits(s.siblings)} f={0.7} /></div>
-        <div className="ar"><AdmL label="শিক্ষার্থীর বর্তমান ঠিকানা" value={admAddrLine(s, "present")} /></div>
-        <div className="ar"><AdmL label="শিক্ষার্থীর স্থায়ী ঠিকানা" value={admAddrLine(s, "permanent")} /></div>
+        <div className="ar"><AdmL label="শিক্ষার্থীর বর্তমান ঠিকানা" value={admAddrLine(s, "present")} fit /></div>
+        <div className="ar"><AdmL label="শিক্ষার্থীর স্থায়ী ঠিকানা" value={admAddrLine(s, "permanent")} fit /></div>
 
         <AdmSec no="৩" bn="শিক্ষাগত তথ্য" en="Educational Background" />
         <div className="ar"><AdmL label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)" value={s.previousInstitute} f={1.5} /><AdmL label="শ্রেণি" value={s.previousClass} f={0.8} /><AdmL label="পূর্ববর্তী শ্রেণির ফলাফল" value={s.previousResult} f={1} /></div>
@@ -4564,7 +4822,7 @@ function AdmissionFormPrint({ student, config }) {
 function AdmissionFormPrintModal({ student, config, onClose }) {
   usePrintChrome({ hideFooter: true, hideWatermark: true }); // the form carries its own watermark
   return (
-    <Modal title={`Admission Form — ${student.name || student.nameBn || ""}`} onClose={onClose} size="lg"
+    <Modal preview title={`Admission Form — ${student.name || student.nameBn || ""}`} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <FitPage><AdmissionFormPrint student={student} config={config} /></FitPage>
     </Modal>
@@ -4641,7 +4899,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
   }
 
   return (
-    <Modal title={student.id ? "Edit Student" : "New Admission"} onClose={onClose} size="lg"
+    <Modal preview={showPrint} title={student.id ? "Edit Student" : "New Admission"} onClose={onClose} size="lg"
       footer={showPrint ? (
         <>
           <button className="btn" onClick={() => setShowPrint(false)}>← Back to Form</button>
@@ -4656,132 +4914,174 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
       {showPrint ? (
         <FitPage><AdmissionFormPrint student={form} config={config} /></FitPage>
       ) : (
-      <div data-no-i18n="1">
-      <div className="adm-form-sec" style={{ marginTop: 0 }}>১. সাধারণ তথ্য <span>(General Information)</span></div>
-      <div className="form-grid">
-        <Field label="ভর্তিচ্ছুক শ্রেণি"><select value={form.className} onChange={handleClassChange}>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="শিক্ষাবর্ষ / বৎসর" hint="যেমন ২০২৬"><input type="text" value={form.session || ""} onChange={set("session")} /></Field>
-        <Field label="শিক্ষার্থীর নাম (বাংলা)"><input type="text" value={form.nameBn || ""} onChange={set("nameBn")} /></Field>
-        <Field label="শিক্ষার্থীর নাম (ইংরেজি)"><input type="text" value={form.name} onChange={set("name")} /></Field>
-        <Field label="জন্ম তারিখ"><input type="date" value={(form.dob || "").slice(0, 10)} onChange={set("dob")} /></Field>
-        <Field label="বয়স" hint="অটো"><input type="text" value={(() => { const a = admAge(form.dob, form.admissionDate); return a.y === "" ? "" : `${a.y} বছর ${a.m} মাস`; })()} readOnly style={{ background: "var(--paper)" }} /></Field>
-        <Field label="জন্ম নিবন্ধন নম্বর"><input type="text" value={form.nidOrBirthNo || ""} onChange={set("nidOrBirthNo")} /></Field>
-        <Field label="লিঙ্গ">{radio("gender", [["Male", "ছেলে"], ["Female", "মেয়ে"], ["Other", "অন্যান্য"]])}</Field>
-        <Field label="ধর্ম"><input type="text" value={form.religion || ""} onChange={set("religion")} /></Field>
-        <Field label="জাতীয়তা"><input type="text" value={form.nationality || ""} onChange={set("nationality")} /></Field>
-        <PhotoBox label="ছবি" folder="students" config={config} existingUrl={form.photoUrl} onUploaded={(url) => setForm(f => ({ ...f, photoUrl: url }))} />
-      </div>
-
-      <div className="adm-form-sec">২. পারিবারিক তথ্য <span>(Family Information)</span></div>
-      <div className="form-grid">
-        <Field label="পিতার নাম (বাংলা)"><input type="text" value={form.fatherName || ""} onChange={set("fatherName")} /></Field>
-        <Field label="পিতার নাম (ইংরেজি)"><input type="text" value={form.fatherNameEn || ""} onChange={set("fatherNameEn")} /></Field>
-        <Field label="পিতার এনআইডি নম্বর"><input type="text" value={form.fatherNid || ""} onChange={set("fatherNid")} /></Field>
-        <Field label="পিতার মোবাইল নম্বর"><input type="tel" value={form.fatherPhone || ""} onChange={set("fatherPhone")} /></Field>
-        <Field label="পিতার পেশা"><input type="text" value={form.fatherOccupation || ""} onChange={set("fatherOccupation")} /></Field>
-        <div />
-        <Field label="মাতার নাম (বাংলা)"><input type="text" value={form.motherName || ""} onChange={set("motherName")} /></Field>
-        <Field label="মাতার নাম (ইংরেজি)"><input type="text" value={form.motherNameEn || ""} onChange={set("motherNameEn")} /></Field>
-        <Field label="মাতার এনআইডি নম্বর"><input type="text" value={form.motherNid || ""} onChange={set("motherNid")} /></Field>
-        <Field label="মাতার মোবাইল নম্বর"><input type="tel" value={form.motherPhone || ""} onChange={set("motherPhone")} /></Field>
-        <Field label="মাতার পেশা"><input type="text" value={form.motherOccupation || ""} onChange={set("motherOccupation")} /></Field>
-        <div />
-        <Field label="অভিভাবকের নাম (যদি প্রযোজ্য)"><input type="text" value={form.guardianName || ""} onChange={set("guardianName")} /></Field>
-        <Field label="অভিভাবকের মোবাইল নম্বর"><input type="tel" value={form.guardianPhone || ""} onChange={set("guardianPhone")} /></Field>
-        <Field label="ভাইবোনের সংখ্যা"><input type="text" value={form.siblings || ""} onChange={set("siblings")} /></Field>
-      </div>
-
-      <div className="card" style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)", marginBottom: 8 }}>শিক্ষার্থীর বর্তমান ঠিকানা</div>
-        <div className="form-grid cols-3">
-          <Field label="C/O"><input type="text" value={form.presentCo} onChange={(e) => handlePresentChange("co", e.target.value)} /></Field>
-          <Field label="গ্রাম"><input type="text" value={form.presentVillage} onChange={(e) => handlePresentChange("village", e.target.value)} /></Field>
-          <Field label="ইউনিয়ন"><input type="text" value={form.presentUnion} onChange={(e) => handlePresentChange("union", e.target.value)} /></Field>
-          <Field label="ওয়ার্ড"><input type="text" value={form.presentWard} onChange={(e) => handlePresentChange("ward", e.target.value)} /></Field>
-          <Field label="ডাকঘর"><input type="text" value={form.presentPo} onChange={(e) => handlePresentChange("po", e.target.value)} /></Field>
-          <Field label="উপজেলা"><input type="text" value={form.presentUpazila} onChange={(e) => handlePresentChange("upazila", e.target.value)} /></Field>
-          <Field label="জেলা" span2><input type="text" value={form.presentDistrict} onChange={(e) => handlePresentChange("district", e.target.value)} /></Field>
+      <div className="adm-entry" data-no-i18n="1">
+        {/* ---- Official form header (same look as the printed form) ---- */}
+        <div className="adm-e-head">
+          <div className="adm-e-logo">{config.schoolLogo ? <img src={config.schoolLogo} alt="" /> : null}</div>
+          <div className="adm-e-center">
+            <div className="adm-e-bism">বিসমিল্লাহির রহমানির রহিম</div>
+            <div className="adm-e-sname">{config.schoolNameBn || config.schoolName || ""}</div>
+            {config.schoolNameEn && <div className="adm-e-sname-en">{String(config.schoolNameEn).toUpperCase()}</div>}
+            {(config.schoolAddressBn || config.schoolAddress) && <div className="adm-e-addr">{config.schoolAddressBn || config.schoolAddress}</div>}
+            {config.establishedYear && <div className="adm-e-est">স্থাপিত- {toBnDigits(config.establishedYear)} খ্রিঃ</div>}
+          </div>
+          <div className="adm-e-photo">
+            <PhotoBox label="ছবি (পাসপোর্ট সাইজ)" folder="students" config={config} existingUrl={form.photoUrl} onUploaded={(url) => setForm(f => ({ ...f, photoUrl: url }))} />
+          </div>
         </div>
-      </div>
-
-      <div className="card" style={{ marginTop: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)" }}>শিক্ষার্থীর স্থায়ী ঠিকানা</div>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 400, cursor: "pointer" }}>
-            <input type="checkbox" checked={!!form.sameAsPresent} onChange={toggleSameAddress} /> বর্তমান ঠিকানার মতোই
-          </label>
+        <div className="adm-e-titlebar"><span>ভর্তি আবেদন পত্র</span></div>
+        <div className="adm-e-meta">
+          <div><b>ফর্ম নং :</b> <span className="mono">{form.admissionFormNo ? toBnDigits(form.admissionFormNo) : "—"}</span></div>
+          <div><b>ভর্তি নম্বর :</b> <span className="mono">{form.studentId ? toBnDigits(form.studentId) : "—"}</span></div>
+          <div><b>শিক্ষাবর্ষ :</b> <span className="mono">{form.session ? toBnDigits(form.session) : "—"}</span></div>
         </div>
-        <div className="form-grid cols-3">
-          <Field label="C/O"><input type="text" value={form.permanentCo} onChange={(e) => handlePermanentChange("co", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="গ্রাম"><input type="text" value={form.permanentVillage} onChange={(e) => handlePermanentChange("village", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="ইউনিয়ন"><input type="text" value={form.permanentUnion} onChange={(e) => handlePermanentChange("union", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="ওয়ার্ড"><input type="text" value={form.permanentWard} onChange={(e) => handlePermanentChange("ward", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="ডাকঘর"><input type="text" value={form.permanentPo} onChange={(e) => handlePermanentChange("po", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="উপজেলা"><input type="text" value={form.permanentUpazila} onChange={(e) => handlePermanentChange("upazila", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="জেলা" span2><input type="text" value={form.permanentDistrict} onChange={(e) => handlePermanentChange("district", e.target.value)} disabled={form.sameAsPresent} /></Field>
+
+        <EntrySec first no="১" bn="সাধারণ তথ্য" en="General Information" />
+        <div className="adm-sec-body">
+          <div className="form-grid">
+            <Field label="ভর্তিচ্ছুক শ্রেণি"><select value={form.className} onChange={handleClassChange}>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></Field>
+            <Field label="শিক্ষাবর্ষ / বৎসর" hint="যেমন ২০২৬"><input type="text" value={form.session || ""} onChange={set("session")} /></Field>
+            <Field label="শিক্ষার্থীর নাম (বাংলা)"><input type="text" value={form.nameBn || ""} onChange={set("nameBn")} /></Field>
+            <Field label="শিক্ষার্থীর নাম (ইংরেজি)"><input type="text" value={form.name} onChange={set("name")} /></Field>
+            <Field label="জন্ম তারিখ"><input type="date" value={(form.dob || "").slice(0, 10)} onChange={set("dob")} /></Field>
+            <Field label="বয়স" hint="অটো"><input type="text" value={(() => { const a = admAge(form.dob, form.admissionDate); return a.y === "" ? "" : `${a.y} বছর ${a.m} মাস`; })()} readOnly /></Field>
+            <Field label="জন্ম নিবন্ধন নম্বর"><input type="text" value={form.nidOrBirthNo || ""} onChange={set("nidOrBirthNo")} /></Field>
+            <Field label="লিঙ্গ">{radio("gender", [["Male", "ছেলে"], ["Female", "মেয়ে"], ["Other", "অন্যান্য"]])}</Field>
+            <Field label="ধর্ম"><input type="text" value={form.religion || ""} onChange={set("religion")} /></Field>
+            <Field label="জাতীয়তা"><input type="text" value={form.nationality || ""} onChange={set("nationality")} /></Field>
+          </div>
         </div>
-      </div>
 
+        <EntrySec no="২" bn="পারিবারিক তথ্য" en="Family Information" />
+        <div className="adm-sec-body">
+          <div className="adm-sub">পিতার তথ্য <span>(Father)</span></div>
+          <div className="form-grid">
+            <Field label="পিতার নাম (বাংলা)"><input type="text" value={form.fatherName || ""} onChange={set("fatherName")} /></Field>
+            <Field label="পিতার নাম (ইংরেজি)"><input type="text" value={form.fatherNameEn || ""} onChange={set("fatherNameEn")} /></Field>
+            <Field label="পিতার এনআইডি নম্বর"><input type="text" value={form.fatherNid || ""} onChange={set("fatherNid")} /></Field>
+            <Field label="পিতার মোবাইল নম্বর"><input type="tel" value={form.fatherPhone || ""} onChange={set("fatherPhone")} /></Field>
+            <Field label="পিতার পেশা"><input type="text" value={form.fatherOccupation || ""} onChange={set("fatherOccupation")} /></Field>
+          </div>
+          <div className="adm-sub mt">মাতার তথ্য <span>(Mother)</span></div>
+          <div className="form-grid">
+            <Field label="মাতার নাম (বাংলা)"><input type="text" value={form.motherName || ""} onChange={set("motherName")} /></Field>
+            <Field label="মাতার নাম (ইংরেজি)"><input type="text" value={form.motherNameEn || ""} onChange={set("motherNameEn")} /></Field>
+            <Field label="মাতার এনআইডি নম্বর"><input type="text" value={form.motherNid || ""} onChange={set("motherNid")} /></Field>
+            <Field label="মাতার মোবাইল নম্বর"><input type="tel" value={form.motherPhone || ""} onChange={set("motherPhone")} /></Field>
+            <Field label="মাতার পেশা"><input type="text" value={form.motherOccupation || ""} onChange={set("motherOccupation")} /></Field>
+          </div>
+          <div className="adm-sub mt">অভিভাবক ও অন্যান্য <span>(Guardian &amp; Others)</span></div>
+          <div className="form-grid">
+            <Field label="অভিভাবকের নাম (যদি প্রযোজ্য)"><input type="text" value={form.guardianName || ""} onChange={set("guardianName")} /></Field>
+            <Field label="অভিভাবকের মোবাইল নম্বর"><input type="tel" value={form.guardianPhone || ""} onChange={set("guardianPhone")} /></Field>
+            <Field label="ভাইবোনের সংখ্যা"><input type="text" value={form.siblings || ""} onChange={set("siblings")} /></Field>
+          </div>
+        </div>
 
-      <div className="adm-form-sec">৩. শিক্ষাগত তথ্য <span>(Educational Background)</span></div>
-      <div className="form-grid cols-3">
-        <Field label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)"><input type="text" value={form.previousInstitute || ""} onChange={set("previousInstitute")} /></Field>
-        <Field label="শ্রেণি"><input type="text" value={form.previousClass || ""} onChange={set("previousClass")} /></Field>
-        <Field label="পূর্ববর্তী শ্রেণির ফলাফল"><input type="text" value={form.previousResult || ""} onChange={set("previousResult")} /></Field>
-      </div>
+        <div className="adm-sec-body">
+          <div className="adm-sub">শিক্ষার্থীর বর্তমান ঠিকানা <span>(Present Address)</span></div>
+          <div className="form-grid cols-3">
+            <Field label="C/O"><input type="text" value={form.presentCo} onChange={(e) => handlePresentChange("co", e.target.value)} /></Field>
+            <Field label="গ্রাম"><input type="text" value={form.presentVillage} onChange={(e) => handlePresentChange("village", e.target.value)} /></Field>
+            <Field label="ইউনিয়ন"><input type="text" value={form.presentUnion} onChange={(e) => handlePresentChange("union", e.target.value)} /></Field>
+            <Field label="ওয়ার্ড"><input type="text" value={form.presentWard} onChange={(e) => handlePresentChange("ward", e.target.value)} /></Field>
+            <Field label="ডাকঘর"><input type="text" value={form.presentPo} onChange={(e) => handlePresentChange("po", e.target.value)} /></Field>
+            <Field label="উপজেলা"><input type="text" value={form.presentUpazila} onChange={(e) => handlePresentChange("upazila", e.target.value)} /></Field>
+            <Field label="জেলা" span2><input type="text" value={form.presentDistrict} onChange={(e) => handlePresentChange("district", e.target.value)} /></Field>
+          </div>
+        </div>
 
-      <div className="adm-form-sec">৪. স্বাস্থ্য সংক্রান্ত তথ্য <span>(Health Information)</span></div>
-      <div className="form-grid">
-        <Field label="(ক) রক্তের গ্রুপ" span2>{radio("bloodGroup", BLOOD_GROUPS.map(g => [g, g]))}</Field>
-        <Field label="উচ্চতা (সেমি)"><input type="text" value={form.heightCm || ""} onChange={set("heightCm")} /></Field>
-        <Field label="ওজন (কেজি)"><input type="text" value={form.weightKg || ""} onChange={set("weightKg")} /></Field>
-        <Field label="(খ) দৃষ্টিশক্তি">{radio("visionStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["দুর্বল", "দুর্বল"], ["চশমা ব্যবহার করে", "চশমা ব্যবহার করে"]])}</Field>
-        <Field label="শ্রবণশক্তি">{radio("hearingStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["সমস্যা আছে", "সমস্যা আছে"]])}</Field>
-        <Field label="শারীরিক প্রতিবন্ধকতা">{radio("disability", YN)}</Field>
-        <Field label="থাকলে বিস্তারিত"><input type="text" value={form.disabilityDetails || ""} onChange={set("disabilityDetails")} /></Field>
-      </div>
-      <div style={{ fontSize: 13, fontWeight: 700, margin: "14px 0 6px" }}>(গ) টিকাদান <span style={{ fontWeight: 400 }}>(Vaccination Record)</span></div>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>টিকার নাম</th><th>গ্রহণ করা হয়েছে</th><th>তারিখ</th></tr></thead>
-          <tbody>
-            {VACCINES.map(([name, k]) => (
-              <tr key={k}>
-                <td style={{ fontSize: 12.5 }}>{name}</td>
-                <td>{radio("vac" + k, [["হ্যাঁ", "হ্যাঁ"], ["না", "না"]])}</td>
-                <td><input type="date" value={(form["vac" + k + "Date"] || "").slice(0, 10)} onChange={set("vac" + k + "Date")} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 13, fontWeight: 700, margin: "14px 0 6px" }}>(ঘ) রোগ সংক্রান্ত তথ্য</div>
-      <div className="form-grid">
-        <Field label="থ্যালাসেমিয়া">{radio("thalassemia", [["আক্রান্ত", "আক্রান্ত"], ["বাহক", "বাহক"], ["না", "না"]])}</Field>
-        <Field label="দুরারোগ্য রোগ (যদি থাকে)">{radio("chronicDisease", YN)}</Field>
-        <Field label="থাকলে উল্লেখ করুন" span2><input type="text" value={form.chronicDetails || ""} onChange={set("chronicDetails")} /></Field>
-        <Field label="এলার্জি (যদি থাকে)"><input type="text" value={form.allergy || ""} onChange={set("allergy")} /></Field>
-        <Field label="মৃগী রোগ (যদি থাকে)"><input type="text" value={form.epilepsy || ""} onChange={set("epilepsy")} /></Field>
-      </div>
+        <div className="adm-sec-body">
+          <div className="adm-sub">শিক্ষার্থীর স্থায়ী ঠিকানা <span>(Permanent Address)</span>
+            <label className="adm-same"><input type="checkbox" checked={!!form.sameAsPresent} onChange={toggleSameAddress} /> বর্তমান ঠিকানার মতোই</label>
+          </div>
+          <div className="form-grid cols-3">
+            <Field label="C/O"><input type="text" value={form.permanentCo} onChange={(e) => handlePermanentChange("co", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="গ্রাম"><input type="text" value={form.permanentVillage} onChange={(e) => handlePermanentChange("village", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="ইউনিয়ন"><input type="text" value={form.permanentUnion} onChange={(e) => handlePermanentChange("union", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="ওয়ার্ড"><input type="text" value={form.permanentWard} onChange={(e) => handlePermanentChange("ward", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="ডাকঘর"><input type="text" value={form.permanentPo} onChange={(e) => handlePermanentChange("po", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="উপজেলা"><input type="text" value={form.permanentUpazila} onChange={(e) => handlePermanentChange("upazila", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="জেলা" span2><input type="text" value={form.permanentDistrict} onChange={(e) => handlePermanentChange("district", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          </div>
+        </div>
 
-      <div className="adm-form-sec">৫. জরুরি যোগাযোগ <span>(Emergency Contact)</span></div>
-      <div className="form-grid cols-3">
-        <Field label="জরুরি যোগাযোগের নাম"><input type="text" value={form.emergencyName || ""} onChange={set("emergencyName")} /></Field>
-        <Field label="সম্পর্ক"><input type="text" value={form.emergencyRelation || ""} onChange={set("emergencyRelation")} /></Field>
-        <Field label="মোবাইল নম্বর"><input type="tel" value={form.emergencyPhone || ""} onChange={set("emergencyPhone")} /></Field>
-      </div>
+        <EntrySec no="৩" bn="শিক্ষাগত তথ্য" en="Educational Background" />
+        <div className="adm-sec-body">
+          <div className="form-grid cols-3">
+            <Field label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)"><input type="text" value={form.previousInstitute || ""} onChange={set("previousInstitute")} /></Field>
+            <Field label="শ্রেণি"><input type="text" value={form.previousClass || ""} onChange={set("previousClass")} /></Field>
+            <Field label="পূর্ববর্তী শ্রেণির ফলাফল"><input type="text" value={form.previousResult || ""} onChange={set("previousResult")} /></Field>
+          </div>
+        </div>
 
-      <div className="adm-form-sec">৬. ঘোষণা <span>(Declaration)</span> &nbsp;|&nbsp; ৭. অফিস ব্যবহার <span>(For Office Use Only)</span></div>
-      <div className="form-grid">
-        <Field label="ভর্তি নম্বর" hint="অটো"><input type="text" value={form.studentId} readOnly style={{ background: "var(--paper)", fontWeight: 700 }} className="mono" /></Field>
-        <Field label="ভর্তি তারিখ"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
-        <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><input type="text" value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")} /></Field>
-        <Field label="ফর্ম নং" hint="অটো"><input type="text" value={form.admissionFormNo || ""} readOnly style={{ background: "var(--paper)" }} className="mono" /></Field>
-        <Field label="সেকশন"><select value={form.section} onChange={set("section")}>{SECTIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
-        <Field label="রোল নম্বর" hint={!form.id ? "ক্লাস অনুযায়ী অটো" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
-        <Field label="অবস্থা"><select value={form.status} onChange={set("status")}><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option><option value="Graduated">উত্তীর্ণ</option></select></Field>
-      </div>
+        <EntrySec no="৪" bn="স্বাস্থ্য সংক্রান্ত তথ্য" en="Health Information" />
+        <div className="adm-sec-body">
+          <div className="adm-sub">(ক) মৌলিক তথ্য</div>
+          <div className="form-grid">
+            <Field label="রক্তের গ্রুপ" span2>{radio("bloodGroup", BLOOD_GROUPS.map(g => [g, g]))}</Field>
+            <Field label="উচ্চতা (সেমি)"><input type="text" value={form.heightCm || ""} onChange={set("heightCm")} /></Field>
+            <Field label="ওজন (কেজি)"><input type="text" value={form.weightKg || ""} onChange={set("weightKg")} /></Field>
+          </div>
+          <div className="adm-sub mt">(খ) দৃষ্টিশক্তি ও শারীরিক অবস্থা</div>
+          <div className="form-grid">
+            <Field label="দৃষ্টিশক্তি">{radio("visionStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["দুর্বল", "দুর্বল"], ["চশমা ব্যবহার করে", "চশমা ব্যবহার করে"]])}</Field>
+            <Field label="শ্রবণশক্তি">{radio("hearingStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["সমস্যা আছে", "সমস্যা আছে"]])}</Field>
+            <Field label="শারীরিক প্রতিবন্ধকতা">{radio("disability", YN)}</Field>
+            <Field label="থাকলে বিস্তারিত"><input type="text" value={form.disabilityDetails || ""} onChange={set("disabilityDetails")} /></Field>
+          </div>
+          <div className="adm-sub mt">(গ) টিকাদান <span>(Vaccination Record)</span></div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>টিকার নাম</th><th>গ্রহণ করা হয়েছে</th><th>তারিখ</th></tr></thead>
+              <tbody>
+                {VACCINES.map(([name, k]) => (
+                  <tr key={k}>
+                    <td style={{ fontSize: 12.5 }}>{name}</td>
+                    <td>{radio("vac" + k, [["হ্যাঁ", "হ্যাঁ"], ["না", "না"]])}</td>
+                    <td><input type="date" value={(form["vac" + k + "Date"] || "").slice(0, 10)} onChange={set("vac" + k + "Date")} style={{ padding: "6px 8px", border: "1px solid #aab4d4", borderRadius: 3, fontSize: 13 }} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="adm-sub mt">(ঘ) রোগ সংক্রান্ত তথ্য</div>
+          <div className="form-grid">
+            <Field label="থ্যালাসেমিয়া">{radio("thalassemia", [["আক্রান্ত", "আক্রান্ত"], ["বাহক", "বাহক"], ["না", "না"]])}</Field>
+            <Field label="দুরারোগ্য রোগ (যদি থাকে)">{radio("chronicDisease", YN)}</Field>
+            <Field label="থাকলে উল্লেখ করুন" span2><input type="text" value={form.chronicDetails || ""} onChange={set("chronicDetails")} /></Field>
+            <Field label="এলার্জি (যদি থাকে)"><input type="text" value={form.allergy || ""} onChange={set("allergy")} /></Field>
+            <Field label="মৃগী রোগ (যদি থাকে)"><input type="text" value={form.epilepsy || ""} onChange={set("epilepsy")} /></Field>
+          </div>
+        </div>
 
+        <EntrySec no="৫" bn="জরুরি যোগাযোগ" en="Emergency Contact" />
+        <div className="adm-sec-body">
+          <div className="form-grid cols-3">
+            <Field label="জরুরি যোগাযোগের নাম"><input type="text" value={form.emergencyName || ""} onChange={set("emergencyName")} /></Field>
+            <Field label="সম্পর্ক"><input type="text" value={form.emergencyRelation || ""} onChange={set("emergencyRelation")} /></Field>
+            <Field label="মোবাইল নম্বর"><input type="tel" value={form.emergencyPhone || ""} onChange={set("emergencyPhone")} /></Field>
+          </div>
+        </div>
+
+        <EntrySec no="৬" bn="ঘোষণা" en="Declaration" />
+        <div className="adm-sec-body">
+          <p className="adm-decl">আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সঠিক ও সত্য।</p>
+          <p className="adm-decl-note">পিতা/মাতা/অভিভাবকের স্বাক্ষর ও তারিখ প্রিন্ট করা ফর্মে হাতে পূরণ করতে হবে।</p>
+        </div>
+
+        <EntrySec no="৭" bn="অফিস ব্যবহার" en="For Office Use Only" />
+        <div className="adm-sec-body adm-office">
+          <div className="form-grid">
+            <Field label="ভর্তি নম্বর" hint="অটো"><input type="text" value={form.studentId} readOnly style={{ fontWeight: 700 }} className="mono" /></Field>
+            <Field label="ভর্তি তারিখ"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
+            <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><input type="text" value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")} /></Field>
+            <Field label="ফর্ম নং" hint="অটো"><input type="text" value={form.admissionFormNo || ""} readOnly className="mono" /></Field>
+            <Field label="সেকশন"><select value={form.section} onChange={set("section")}>{SECTIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
+            <Field label="রোল নম্বর" hint={!form.id ? "ক্লাস অনুযায়ী অটো" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
+            <Field label="অবস্থা"><select value={form.status} onChange={set("status")}><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option><option value="Graduated">উত্তীর্ণ</option></select></Field>
+          </div>
+        </div>
       </div>
       )}
     </Modal>
@@ -4798,7 +5098,7 @@ function DocShell({ title, onClose, children, filename }) {
     window.print();
   }
   return (
-    <Modal title={title} onClose={onClose} size="lg"
+    <Modal preview title={title} onClose={onClose} size="lg"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button>
@@ -5030,7 +5330,7 @@ function CardTypeFlow({ type, students, promotions, config, onBack }) {
   const readyToShow = !meta.needsExam || examChoice;
 
   return (
-    <Modal title={meta.title} onClose={onBack} size="lg"
+    <Modal preview title={meta.title} onClose={onBack} size="lg"
       footer={<>
         <button className="btn" onClick={onBack}>← Back to All Card</button>
         {readyToShow && <button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button>}
@@ -5281,7 +5581,7 @@ function CertificateFormModal({ students, promotions, certificates, config, onSa
 function CertificatePrintModal({ certificate, config, onClose }) {
   function handlePrint() { window.print(); }
   return (
-    <Modal title="Print Protyon" onClose={onClose} size="xl"
+    <Modal preview title="Print Protyon" onClose={onClose} size="xl"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button></>}>
       <CertificatePrint certificate={certificate} config={config} />
     </Modal>
@@ -5607,7 +5907,7 @@ function TeacherLetterModal({ teacher, config, onClose }) {
   const isResign = teacher.status === "Resigned";
   const phones = (config.schoolPhones || []).filter(Boolean);
   return (
-    <Modal title={`${isResign ? "Resignation Acceptance" : "Appointment"} Letter — ${teacher.name}`} onClose={onClose} size="lg"
+    <Modal preview title={`${isResign ? "Resignation Acceptance" : "Appointment"} Letter — ${teacher.name}`} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <div className="letter-print-page">
         <div className="letter-print">
@@ -5796,7 +6096,7 @@ function StaffFormPrint({ teacher, config }) {
 function StaffFormPrintModal({ teacher, config, onClose }) {
   usePrintChrome({ hideFooter: true }); // teacher form prints its own footer with slogan + credit
   return (
-    <Modal title={`Teacher Form — ${teacher.name}`} onClose={onClose} size="lg"
+    <Modal preview title={`Teacher Form — ${teacher.name}`} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <FitPage><StaffFormPrint teacher={teacher} config={config} /></FitPage>
     </Modal>
@@ -5923,7 +6223,7 @@ function TeacherInvoiceModal({ teachers, salaryInvoices, initialTeacher, config,
   }
 
   return (
-    <Modal title="Salary Invoice" onClose={onClose} size="xl"
+    <Modal preview={showPrint} title="Salary Invoice" onClose={onClose} size="xl"
       footer={selected && !showPrint ? (
         <>
           <button className="btn" onClick={() => { setSelected(null); setPayAmounts({}); }}>← Search Another Teacher</button>
@@ -6017,7 +6317,7 @@ function SavedSalaryInvoicePrintModal({ invoice, config, onClose }) {
   }
 
   return (
-    <Modal title={`Salary Invoice — ${invoice.teacherName}`} onClose={onClose} size="xl"
+    <Modal preview title={`Salary Invoice — ${invoice.teacherName}`} onClose={onClose} size="xl"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn" disabled={!!busy} onClick={() => handleImage("download")}><Icon.download />{busy === "download" ? "Preparing…" : "Download Image"}</button>
@@ -8074,7 +8374,7 @@ function SettingsModule({ config, setConfig, data, save, remove }) {
     "establishedYear", "nationalizationYear", "approvedPosts", "vacantPosts", "landArea",
     "schoolAddress", "schoolAddressBn", "schoolAddressEn", "schoolEmail",
     "schoolLogo", "facebookUrl", "youtubeUrl", "cashierName", "cashierSignUrl",
-    "principalName", "principalSignUrl", "certificateBgUrl",
+    "principalName", "principalSignUrl", "certificateBgUrl", "heroImageUrl",
   ];
   function toSheetRow(f) {
     const row = { id: "main" };
@@ -8235,6 +8535,13 @@ function SettingsModule({ config, setConfig, data, save, remove }) {
             <Field label="Mobile Number 2" hint="optional"><input type="tel" value={form.schoolPhones[1] || ""} onChange={(e) => setPhone(1, e.target.value)} /></Field>
             <Field label="Mobile Number 3" hint="optional"><input type="tel" value={form.schoolPhones[2] || ""} onChange={(e) => setPhone(2, e.target.value)} /></Field>
             <PhotoBox label="Logo" folder="logo" config={form} existingUrl={form.schoolLogo} onUploaded={(url) => setForm(f => ({ ...f, schoolLogo: url }))} />
+            <div className="hero-photo-field">
+              <PhotoBox label="Dashboard Hero Image (প্রতিষ্ঠানের ছবি)" folder="hero" config={form} existingUrl={form.heroImageUrl} maxDim={1600} onUploaded={(url) => setForm(f => ({ ...f, heroImageUrl: url }))} />
+              <div className="hero-photo-actions">
+                <span>Wide (landscape) photo recommended, e.g. 1600×600.</span>
+                {form.heroImageUrl && <button type="button" className="btn btn-sm" onClick={() => setForm(f => ({ ...f, heroImageUrl: "" }))}>Remove image</button>}
+              </div>
+            </div>
             <Field label="Facebook Page URL"><input type="text" value={form.facebookUrl || ""} onChange={set("facebookUrl")} placeholder="https://facebook.com/…" /></Field>
             <Field label="YouTube Channel URL"><input type="text" value={form.youtubeUrl || ""} onChange={set("youtubeUrl")} placeholder="https://youtube.com/…" /></Field>
             <Field label="Cashier Name" hint="shown on Fee Invoice"><input type="text" value={form.cashierName || ""} onChange={set("cashierName")} /></Field>
