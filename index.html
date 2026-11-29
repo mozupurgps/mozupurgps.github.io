@@ -216,6 +216,11 @@ input,select,textarea{font-family:inherit;}
   display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate-soft);
   padding:5px 10px;border-radius:20px;background:var(--paper);border:1px solid var(--line);
 }
+.dash-wrap{max-width:940px;margin:0 auto;}
+.dash-split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:20px;align-items:start;}
+.dash-info td{padding:9px 14px;}
+@media(max-width:900px){.dash-split{grid-template-columns:1fr;}}
+@media(max-width:640px){.sync-pill:not(.is-error){display:none;}}
 .lang-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-raised);}
 .lang-toggle button{border:none;background:transparent;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:0.04em;color:var(--slate-soft);}
 .lang-toggle button:hover{background:var(--paper);}
@@ -225,18 +230,19 @@ input,select,textarea{font-family:inherit;}
 .sync-dot.error{background:var(--red);}
 
 .content{padding:26px;flex:1;}
-.app-footer{background:var(--paper-raised);border-top:1px solid var(--line);padding:14px 26px 12px;font-size:12.5px;color:var(--slate);}
+.app-footer{background:var(--moss-deep);color:#eef2ee;padding:14px 26px 12px;font-size:12.5px;}
 .app-footer-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
 .app-footer-social{display:flex;align-items:center;gap:10px;}
-.app-footer-social a{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);color:var(--slate);transition:background .15s,color .15s;}
-.app-footer-social a:hover{background:var(--moss);color:#fff;}
+.app-footer-social a{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:#eef2ee;transition:background .15s,color .15s;}
+.app-footer-social a:hover{background:var(--gold);color:var(--moss-deep);}
 .app-footer-social svg{width:16px;height:16px;fill:currentColor;}
-.app-footer-contact{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end;}
+.app-footer-contact{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;}
+.app-footer-contact .afc-title{font-weight:700;color:#fff;margin-bottom:2px;}
 .app-footer-contact a{color:inherit;text-decoration:none;}
 .app-footer-contact a:hover{text-decoration:underline;}
 .app-footer-address{text-align:center;margin-top:10px;font-weight:600;}
-.app-footer-copy{text-align:center;margin-top:3px;font-size:11.5px;color:var(--slate-soft);}
-@media(max-width:640px){.app-footer{padding:12px 14px;}.app-footer-row{flex-direction:column;}.app-footer-contact{justify-content:center;}}
+.app-footer-copy{text-align:center;margin-top:3px;font-size:11.5px;color:#a9c2b2;}
+@media(max-width:640px){.app-footer{padding:12px 14px;}.app-footer-row{flex-direction:column;}.app-footer-contact{align-items:center;text-align:center;}}
 
 /* ===== Buttons ===== */
 .btn{
@@ -1014,6 +1020,10 @@ tbody tr:last-child td{border-bottom:none;}
   position:relative;z-index:1;
 }
 .id-card-physical .icp-photo img{width:100%;height:100%;object-fit:cover;}
+/* Teacher card: photo + details sit higher so the last line (Joining) clears the QR code. */
+.id-card-physical.icp-teacher .icp-photo{width:0.78in;height:0.78in;margin:0.06in auto 0.04in;}
+.id-card-physical.icp-teacher .icp-name{margin-bottom:0.03in;}
+.id-card-physical.icp-teacher .icp-body .field-row{padding:1px 0;}
 .id-card-physical .icp-name{font-weight:800;font-size:11pt;text-align:center;padding:0 0.1in;margin-bottom:0.08in;position:relative;z-index:1;}
 .id-card-physical .icp-sub{font-size:7pt;color:var(--slate-soft);text-align:center;margin-bottom:0.06in;}
 .id-card-physical .icp-body{flex:1;padding:0 0.14in;font-size:6.8pt;overflow:hidden;position:relative;z-index:1;}
@@ -1113,6 +1123,10 @@ tbody tr:last-child td{border-bottom:none;}
 .status-student-name{text-align:center;font-size:19px;margin-bottom:2px;}
 .status-sub{text-align:center;font-size:12px;color:var(--slate-soft);font-family:'IBM Plex Mono',monospace;margin-bottom:16px;}
 .status-section{margin-bottom:14px;}
+.status-table{width:100%;border-collapse:collapse;font-size:13px;}
+.status-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word;}
+.status-table td:first-child{width:40%;font-weight:600;color:var(--slate);}
+.status-table tr:nth-child(odd){background:var(--paper);}
 .status-section-title{
   font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;
   color:var(--moss-deep);margin:12px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);
@@ -2443,7 +2457,7 @@ function withinRange(dateStr, range) {
 /* =========================================================
    DASHBOARD
    ========================================================= */
-function Dashboard({ data, config }) {
+function Dashboard({ data, config, lang }) {
   const students = data.students || [];
   const teachers = data.teachers || [];
   const promotions = data.promotions || [];
@@ -2452,10 +2466,28 @@ function Dashboard({ data, config }) {
   // Teachers who have resigned are no longer part of the staff, so they are not counted.
   const currentTeachers = teachers.filter(t => String(t.status || "").toLowerCase() !== "resigned");
 
+  // Class names are shown in Bangla (older records saved as "Class One" / "1" etc. are merged into the same row).
+  const CLASS_EN = ["Pre-Primary", "Class One", "Class Two", "Class Three", "Class Four", "Class Five"];
+  const CLASS_KEYS = [
+    ["preprimary", "pp", "প্রাকপ্রাথমিক"], ["1", "one", "i", "1st", "প্রথম", "1ম"], ["2", "two", "ii", "2nd", "দ্বিতীয়", "2য়"],
+    ["3", "three", "iii", "3rd", "তৃতীয়", "3য়"], ["4", "four", "iv", "4th", "চতুর্থ", "4র্থ"], ["5", "five", "v", "5th", "পঞ্চম", "5ম"],
+  ];
+  const CLASS_LOOKUP = {};
+  CLASS_KEYS.forEach((keys, i) => keys.forEach(k => { CLASS_LOOKUP[k.normalize("NFC")] = i; }));
+  const bnClass = (c) => {
+    const t = String(c || "").normalize("NFC").toLowerCase()
+      .replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d))
+      .replace(/class|শ্রেণি|শ্রেণী|ক্লাস|[\s().\-_]/g, "");
+    const i = CLASS_LOOKUP[t];
+    return i === undefined ? c : CLASSES[i];
+  };
+  // Bangla names in BN mode, English in EN mode.
+  const classLabel = (c) => { const i = CLASSES.indexOf(c); return i < 0 ? c : (lang === "en" ? CLASS_EN[i] : CLASSES[i]); };
+
   // Class of each student = their CURRENT class (Promotion record wins over the admission record).
   const classCounts = {};
   students.forEach(s => {
-    const c = getCurrentStatus(s, promotions).className || s.className;
+    const c = bnClass(getCurrentStatus(s, promotions).className || s.className);
     if (c) classCounts[c] = (classCounts[c] || 0) + 1;
   });
   const classList = [...CLASSES, ...Object.keys(classCounts).filter(c => !CLASSES.includes(c))];
@@ -2478,7 +2510,7 @@ function Dashboard({ data, config }) {
   // Class-wise student counts by gender (boys / girls); total = every student in that class.
   const classRows = {};
   students.forEach(s => {
-    const c = getCurrentStatus(s, promotions).className || s.className;
+    const c = bnClass(getCurrentStatus(s, promotions).className || s.className);
     if (!c) return;
     const r = classRows[c] || (classRows[c] = { boys: 0, girls: 0, total: 0 });
     if (s.gender === "Male") r.boys += 1;
@@ -2491,17 +2523,26 @@ function Dashboard({ data, config }) {
   const num = { textAlign: "right" };
   const totalRowStyle = { fontWeight: 700, background: "var(--paper)" };
 
+  // School information: label/value pairs laid out two per row so the table stays compact.
+  const infoRows = [];
+  for (let k = 0; k < info.length; k += 2) infoRows.push(info.slice(k, k + 2));
+
   return (
-    <div>
+    <div className="dash-wrap">
       <div className="card card-flush" style={{ marginBottom: 20 }}>
         <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>School Information</h3>
         <div className="table-wrap">
-          <table>
+          <table className="dash-info">
             <tbody>
-              {info.map(([label, value]) => (
-                <tr key={label}>
-                  <td style={{ fontWeight: 600, width: "40%" }}>{label}</td>
-                  <td>{value || "—"}</td>
+              {infoRows.map((pair, k) => (
+                <tr key={k}>
+                  {pair.map(([label, value]) => (
+                    <React.Fragment key={label}>
+                      <td style={{ fontWeight: 600, width: "18%", color: "var(--slate)" }}>{label}</td>
+                      <td style={{ width: "32%" }}>{value || "—"}</td>
+                    </React.Fragment>
+                  ))}
+                  {pair.length < 2 && <><td></td><td></td></>}
                 </tr>
               ))}
             </tbody>
@@ -2509,12 +2550,8 @@ function Dashboard({ data, config }) {
         </div>
       </div>
 
-      <div className="grid grid-2 dash-two" style={{ marginBottom: 20 }}>
-        <StatCard label="Total Teachers" value={currentTeachers.length} sub="Active roster" accent="var(--clay)" />
-        <StatCard label="Total Students" value={students.length} sub={`${Object.keys(classCounts).length} active classes`} accent="var(--moss)" />
-      </div>
-
-      <div className="card card-flush" style={{ marginBottom: 20 }}>
+      <div className="dash-split">
+      <div className="card card-flush">
         <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>Teacher Information</h3>
         <div className="table-wrap">
           <table>
@@ -2540,7 +2577,7 @@ function Dashboard({ data, config }) {
                 const r = classRows[c] || { boys: 0, girls: 0, total: 0 };
                 return (
                   <tr key={c}>
-                    <td>{c}</td>
+                    <td>{classLabel(c)}</td>
                     <td style={num} className="mono">{r.boys}</td>
                     <td style={num} className="mono">{r.girls}</td>
                     <td style={num} className="mono">{r.total}</td>
@@ -2556,6 +2593,7 @@ function Dashboard({ data, config }) {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
   );
@@ -5415,10 +5453,10 @@ function staffStatusUrl(staffId) {
 }
 function TeacherIdCardPhysical({ teacher, config }) {
   const phone = (config.schoolPhones && config.schoolPhones.filter(Boolean)[0]) || "";
-  // QR holds the teacher's own details (name, father/husband name, mobile, blood group, address).
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&ecc=L&data=${encodeURIComponent(teacherQrText(teacher))}`;
+  // Scanning the QR opens the public teacher information page (photo + details table).
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=${encodeURIComponent(staffStatusUrl(teacher.staffId || teacher.id))}`;
   return (
-    <div className="id-card-physical">
+    <div className="id-card-physical icp-teacher">
       {config.schoolLogo && <img className="icp-watermark" src={config.schoolLogo} alt="" />}
       <div className="icp-head">
         <AutoFitLine className="icp-school" text={config.schoolName || "School Name"} />
@@ -8082,6 +8120,7 @@ const I18N_PAIRS = [
   ["No books, notes, or electronic devices are permitted.","বই, নোট বা ইলেকট্রনিক ডিভাইস আনা নিষিদ্ধ।"],
   ["Guardians are strictly prohibited from entering the examination hall.","অভিভাবকদের পরীক্ষা কক্ষে প্রবেশ কঠোরভাবে নিষিদ্ধ।"],
   ["Certificate Form — Protyon","সনদ ফরম — প্রত্যয়ন"],["No certificates issued yet","এখনো কোনো সনদ ইস্যু হয়নি"],
+  ["Contact Information","যোগাযোগ তথ্য"],
   ["Teacher Information","শিক্ষক তথ্য"],["Class-wise Information","শ্রেণি ভিত্তিক তথ্য"],["Class Name","শ্রেণির নাম"],["Boys","ছেলে"],["Girls","মেয়ে"],["Men","পুরুষ"],["Women","মহিলা"],
   // ---- Teachers
   ["Add Teacher","শিক্ষক যোগ"],["Edit Teacher","শিক্ষক এডিট"],["Join Date","যোগদানের তারিখ"],["Resign Date","পদত্যাগের তারিখ"],["NID Number","এনআইডি নম্বর"],
@@ -8480,7 +8519,7 @@ function AppShell() {
               <button className={lang === "bn" ? "active" : ""} onClick={() => setLang("bn")} title="বাংলা">BN</button>
               <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")} title="English">EN</button>
             </div>
-            <div className="sync-pill">
+            <div className={`sync-pill${store.status === "error" ? " is-error" : ""}`}>
               <span className={`sync-dot ${store.syncing ? "pending" : store.status === "error" ? "error" : ""}`}></span>
               {store.syncing ? "Syncing…" : store.status === "error" ? "Sync error" : store.status === "offline" ? "Offline mode" : "Synced"}
             </div>
@@ -8489,7 +8528,7 @@ function AppShell() {
         </div>
         <div className="content" key={`${active}-${subTab}-${navSeq}`}>
           <ConnectionBanner config={viewConfig} onOpenSettings={() => setActive("settings")} />
-          {active === "dashboard" && <Dashboard data={store.data} config={viewConfig} />}
+          {active === "dashboard" && <Dashboard data={store.data} config={viewConfig} lang={lang} />}
           {active === "students" && <StudentsModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
           {active === "allcard" && <AllCardModule data={store.data} config={viewConfig} initialCardType={subTab} save={store.save} remove={store.remove} />}
           {active === "invoice" && <FeeInvoiceModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} />}
@@ -8531,6 +8570,7 @@ function AppFooter({ config }) {
           )}
         </div>
         <div className="app-footer-contact">
+          {(phones.length > 0 || email) && <div className="afc-title">Contact Information</div>}
           {phones.map(ph => <a key={ph} href={`tel:${ph}`}>☎ {ph}</a>)}
           {email && <a href={`mailto:${email}`}>✉ {email}</a>}
         </div>
@@ -8722,55 +8762,47 @@ function TeacherStatusPage({ staffId }) {
     );
   }
 
-  const { teacher, breakdown } = state;
-  const totalCharged = sumBy(breakdown, r => r.charged);
-  const totalPaid = sumBy(breakdown, r => r.paid);
-  const totalDue = sumBy(breakdown, r => r.due);
+  const { teacher } = state;
+  const rows = [
+    ["Teacher PIN No", teacher.staffId || teacher.id],
+    ["Full Name (Bangla)", teacher.nameBn],
+    ["Full Name (English)", teacher.name],
+    ["Designation", teacher.designation],
+    ["Education Qualification", teacher.education],
+    ["Father/Husband Name", teacherFatherOrHusband(teacher)],
+    ["Mother's Name", teacher.motherName],
+    ["Gender", TEACHER_GENDER_LABEL[teacher.gender] || teacher.gender],
+    ["Blood Group", teacher.bloodGroup],
+    ["Religion", teacher.religion],
+    ["Mobile Number", teacher.phone],
+    ["First Joining Date", teacher.firstJoinDate ? fmtDate(teacher.firstJoinDate) : ""],
+    ["Current School Joining Date", teacher.joinDate ? fmtDate(teacher.joinDate) : ""],
+    ["Present Address", formatTeacherAddress(teacher, "present")],
+    ["Permanent Address", formatTeacherAddress(teacher, "permanent")],
+    ["Status", teacher.status],
+  ];
 
   return (
     <div className="status-page">
       <div className="status-card">
-        <div className="status-header">
-          {config.schoolLogo && <img src={config.schoolLogo} alt="" className="status-logo" />}
-          <div className="status-school-name">{config.schoolName || "School"}</div>
-        </div>
         <div className="status-photo-wrap">
-          {teacher.photoUrl ? <img src={teacher.photoUrl} alt="" className="status-photo" /> : null}
+          {teacher.photoUrl ? <img src={teacher.photoUrl} alt="" className="status-photo" style={{ width: 120, height: 120 }} /> : null}
         </div>
-        <h2 className="status-student-name">{teacher.name}</h2>
-        <div className="status-sub">{teacher.staffId || teacher.id}</div>
+        <h2 className="status-student-name">{teacher.nameBn || teacher.name}</h2>
+        <div className="status-sub">{teacher.designation || ""}</div>
 
-        <div className="status-section">
-          <FieldRow name="Designation" value={teacher.designation || "—"} />
-          <FieldRow name="Mobile Number" value={teacher.phone || "—"} />
-          <FieldRow name="Joining" value={fmtDate(teacher.joinDate)} />
-          <FieldRow name="Status" value={teacher.status || "—"} />
-        </div>
+        <div className="status-section-title">Teacher Information</div>
+        <table className="status-table">
+          <tbody>
+            {rows.filter(([, v]) => v && v !== "—").map(([k, v]) => (
+              <tr key={k}><td>{k}</td><td>{v}</td></tr>
+            ))}
+          </tbody>
+        </table>
 
-        <div className="status-section-title">Salary Status</div>
-        {breakdown.length === 0 ? (
-          <EmptyState title="No salary records yet" sub="" />
-        ) : (
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Head</th><th style={{ textAlign: "right" }}>Charged</th><th style={{ textAlign: "right" }}>Paid</th><th style={{ textAlign: "right" }}>Due</th></tr></thead>
-              <tbody>
-                {breakdown.map((r, i) => (
-                  <tr key={i}>
-                    <td>{r.head}</td>
-                    <td style={{ textAlign: "right" }} className="mono">৳{money(r.charged)}</td>
-                    <td style={{ textAlign: "right" }} className="mono">৳{money(r.paid)}</td>
-                    <td style={{ textAlign: "right" }} className="mono">৳{money(r.due)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div className="status-summary">
-          <FieldRow name="Total Payable" value={"৳" + money(totalCharged)} />
-          <FieldRow name="Total Paid" value={"৳" + money(totalPaid)} />
-          <FieldRow name="Total Due" value={<strong style={{ color: totalDue > 0 ? "var(--red)" : "var(--moss)" }}>৳{money(totalDue)}</strong>} />
+        <div className="status-header" style={{ marginTop: 16, marginBottom: 0, justifyContent: "center" }}>
+          {config.schoolLogo && <img src={config.schoolLogo} alt="" className="status-logo" style={{ width: 40, height: 40 }} />}
+          <div className="status-school-name" style={{ fontSize: 14 }}>{config.schoolName || "School"}</div>
         </div>
       </div>
     </div>
