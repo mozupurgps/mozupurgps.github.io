@@ -474,6 +474,63 @@ tbody tr:last-child td{border-bottom:none;}
   .modal-overlay:has(.adm-full-bleed){page:admission-page;}
   .modal-overlay:has(.print-admit-card){page:admit-card-page;}
 }
+
+/* ===== Admission Form: replica of the school's PDF (A4, 0.5in margins on paper) ===== */
+.adm-pdf{--navy:#1f2f7a;width:184.6mm;height:271mm;box-sizing:border-box;background:#fff;color:#111;position:relative;overflow:hidden;
+  font-family:'Noto Sans Bengali','Inter',sans-serif;font-size:8.3pt;line-height:1.22;display:flex;flex-direction:column;border:1px solid #d5dbe5;}
+.adm-pdf .ap-wm{position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:0.07;pointer-events:none;z-index:0;}
+.adm-pdf > *{position:relative;z-index:1;}
+.adm-pdf .ap-head{display:flex;align-items:center;gap:4mm;background:#eef3ee;border:1px solid #cdd8cd;border-bottom:3px solid var(--navy);padding:2.5mm 4mm;}
+.adm-pdf .ap-logo{width:24mm;height:24mm;flex:0 0 24mm;}
+.adm-pdf .ap-logo img{width:100%;height:100%;object-fit:contain;}
+.adm-pdf .ap-head-c{flex:1;text-align:center;min-width:0;}
+.adm-pdf .ap-bism{font-size:7.5pt;font-weight:700;color:var(--navy);}
+.adm-pdf .ap-sname{font-size:19pt;font-weight:800;color:var(--navy);line-height:1.15;}
+.adm-pdf .ap-sname-en{font-size:11.5pt;font-weight:800;color:var(--navy);letter-spacing:0.02em;}
+.adm-pdf .ap-saddr{font-size:7.6pt;font-weight:700;margin-top:0.6mm;}
+.adm-pdf .ap-est{font-size:7.6pt;font-weight:800;color:#a31515;}
+.adm-pdf .ap-mail{font-size:7.6pt;}
+.adm-pdf .ap-photo{width:28mm;height:33mm;flex:0 0 28mm;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:600;overflow:hidden;}
+.adm-pdf .ap-photo img{width:100%;height:100%;object-fit:cover;}
+.adm-pdf .ap-title{text-align:center;margin:2.2mm 0 1mm;}
+.adm-pdf .ap-title span{display:inline-block;font-size:12.5pt;font-weight:800;color:var(--navy);padding:0 8mm 0.6mm;border-bottom:2.5px solid var(--navy);background:#eef3ee;}
+.adm-pdf .ap-body{flex:1;padding:0;display:flex;flex-direction:column;}
+.adm-pdf .ar{display:flex;align-items:flex-end;gap:2.2mm;margin-top:0.85mm;min-width:0;}
+.adm-pdf .al{display:flex;align-items:flex-end;gap:1mm;min-width:0;}
+.adm-pdf .alb{white-space:nowrap;}
+.adm-pdf .av{flex:1;min-width:0;border-bottom:1px dashed #333;min-height:3.55mm;padding:0 1mm;white-space:nowrap;overflow:hidden;font-weight:600;}
+.adm-pdf .aopt{display:inline-flex;align-items:center;gap:0.9mm;white-space:nowrap;margin-right:1.4mm;}
+.adm-pdf .cb{display:inline-block;width:2.7mm;height:2.7mm;border:1px solid #222;position:relative;flex:0 0 2.7mm;}
+.adm-pdf .cb.on::after{content:"";position:absolute;left:0.55mm;top:-0.1mm;width:0.8mm;height:1.8mm;border:solid #000;border-width:0 0.45mm 0.45mm 0;transform:rotate(40deg);}
+.adm-pdf .asec{display:flex;align-items:center;margin-top:1.8mm;}
+.adm-pdf .asec-pill{background:var(--navy);color:#fff;padding:0.6mm 2.6mm;font-size:8.2pt;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 2mm) 0,100% 100%,0 100%);padding-right:4mm;}
+.adm-pdf .asec-pill span{font-weight:400;}
+.adm-pdf .asec-line{flex:1;border-bottom:2px solid var(--navy);height:0;}
+.adm-pdf .ap-vh{margin-top:1.6mm;color:var(--navy);}
+.adm-pdf .ap-vh span{color:#333;}
+.adm-pdf .ap-vt{width:100%;border-collapse:collapse;margin-top:0.8mm;font-size:7.8pt;}
+.adm-pdf .ap-vt th{background:#dfe4f3;color:var(--navy);text-align:left;padding:0.5mm 1.6mm;border:1px solid var(--navy);}
+.adm-pdf .ap-vt td{border:1px solid var(--navy);padding:0.2mm 1.6mm;height:3.7mm;}
+.adm-pdf .ap-bot{display:flex;gap:6mm;margin-top:1mm;align-items:flex-start;}
+.adm-pdf .ap-decl{flex:1;min-width:0;}
+.adm-pdf .ap-office{flex:1.25;min-width:0;}
+.adm-pdf .ap-decl p{margin:1.4mm 0 0;}
+.adm-pdf .ap-sigline{margin-top:3.6mm;}
+.adm-pdf .ap-obox{border:1.5px solid var(--navy);padding:0.6mm 2.5mm 1.8mm;margin-top:1.4mm;}
+.adm-pdf .ap-foot{display:flex;justify-content:space-between;padding:1mm 1mm 2.5mm;margin-top:auto;font-size:8pt;line-height:1.35;}
+.adm-pdf .ap-foot > div:last-child{text-align:left;}
+@media print{
+  .adm-pdf{border:none;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid;}
+  body:has(.adm-pdf){page:admission-page;}
+  .modal-overlay:has(.adm-pdf){page:admission-page;}
+  body:has(.adm-pdf), body:has(.adm-pdf) .modal-overlay, body:has(.adm-pdf) .modal, body:has(.adm-pdf) .modal-body{margin:0 !important;padding:0 !important;height:auto !important;min-height:0 !important;}
+  .adm-pdf, .adm-pdf *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+/* Admission form: on-screen data-entry sections */
+.adm-form-sec{background:var(--moss-deep);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:6px;margin:18px 0 10px;}
+.adm-form-sec span{font-weight:400;opacity:0.85;}
+.adm-radio{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;min-height:36px;}
+.adm-radio label{display:inline-flex;align-items:center;gap:5px;font-weight:400;font-size:13px;cursor:pointer;}
 /* ===== Dashboard: school information + class-wise student chart ===== */
 .dash-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px;}
 .dash-info-item{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;}
@@ -2692,6 +2749,16 @@ function nextRollForClass(students, className, excludeId) {
 }
 
 const ADDRESS_FIELDS = ["co", "village", "union", "ward", "po", "upazila", "district"];
+// Vaccination Record rows on the admission form: [printed name, key suffix]
+const VACCINES = [
+  ["BCG / যক্ষ্মা", "Bcg"],
+  ["Measles/Rubella / হাম ও রুবেলা", "Measles"],
+  ["Pentavalent / ডিপথেরিয়া, হুপিংকাশি, ধনুষ্টংকার, হেপাটাইটিস বি, হিমোফাইলাস ইনফ্লুয়েঞ্জা বি", "Penta"],
+  ["PCV / নিউমোকক্কাল নিউমোনিয়া", "Pcv"],
+  ["Polio / পোলিও-মাইলাইটিস", "Polio"],
+  ["TT / ধনুষ্টংকার বা টিটেনাস", "Tt"],
+  ["অন্যান্য", "Other"],
+];
 const emptyAddress = () => ({ co: "", village: "", union: "", ward: "", po: "", upazila: "", district: "" });
 const addrKey = (prefix, field) => prefix + field.charAt(0).toUpperCase() + field.slice(1);
 
@@ -2729,7 +2796,16 @@ const emptyStudent = (existingStudents, config) => {
     guardianName: "", guardianRelation: GUARDIAN_RELATIONS[0], guardianPhone: "",
     sameAsPresent: false,
     photoUrl: "", status: "Active",
+    // Admission form (PDF layout) fields
+    nameBn: "", religion: "", nationality: "বাংলাদেশি",
+    fatherNameEn: "", fatherNid: "", fatherPhone: "", fatherOccupation: "",
+    motherNameEn: "", motherNid: "", motherPhone: "", motherOccupation: "",
+    siblings: "", previousResult: "", heightCm: "", weightKg: "",
+    visionStatus: "", hearingStatus: "", disability: "", disabilityDetails: "",
+    thalassemia: "", chronicDisease: "", chronicDetails: "", allergy: "", epilepsy: "",
+    emergencyName: "", emergencyRelation: "", emergencyPhone: "", responsibleTeacher: "",
   };
+  VACCINES.forEach(([, k]) => { student["vac" + k] = ""; student["vac" + k + "Date"] = ""; });
   ADDRESS_FIELDS.forEach(f => { student[addrKey("present", f)] = ""; student[addrKey("permanent", f)] = ""; });
   return student;
 };
@@ -4332,93 +4408,163 @@ function formatAddress(addr) {
   return parts.length ? parts.join(", ") : "—";
 }
 
-function AdmissionFormPrint({ student, config }) {
-  const phones = (config.schoolPhones || []).filter(Boolean);
-  const s = migrateAddressFields(student);
-  const present = { co: s.presentCo, village: s.presentVillage, union: s.presentUnion, ward: s.presentWard, po: s.presentPo, upazila: s.presentUpazila, district: s.presentDistrict };
-  const permanent = { co: s.permanentCo, village: s.permanentVillage, union: s.permanentUnion, ward: s.permanentWard, po: s.permanentPo, upazila: s.permanentUpazila, district: s.permanentDistrict };
-
-  const dataFields = [
-    ["Admission Date", fmtDate(student.admissionDate)], ["Student ID", student.studentId],
-    ["Class", student.className], ["Section", student.section],
-    ["Subject", student.subjectGroup || "—"], ["Roll", student.roll || "—"],
-    ["Student Name", student.name || "—"], ["Father's Name", student.fatherName || "—"],
-    ["Mother's Name", student.motherName || "—"], ["Date of Birth", fmtDate(student.dob)],
-    ["Age", calcAge(student.dob, student.admissionDate)], ["Previous Institute", student.previousInstitute || "—"],
-    ["Previous Class", student.previousClass || "—"], ["Blood Group", student.bloodGroup || "—"],
-    ["NID / Birth No", student.nidOrBirthNo || "—"], ["Mobile No", student.phone || "—"],
-    ["Guardian's Name", student.guardianName || "—"], ["Relation w/ Guardian", student.guardianRelation || "—"],
-    ["Mobile No (Guardian)", student.guardianPhone || "—"],
-  ];
-
+const toBnDigits = (v) => String(v == null ? "" : v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+function admDate(d) {
+  if (!d) return "";
+  const t = String(d).slice(0, 10).split("-");
+  return t.length === 3 ? toBnDigits(`${t[2]}/${t[1]}/${t[0]}`) : toBnDigits(d);
+}
+function admAge(dob, asOf) {
+  if (!dob) return { y: "", m: "" };
+  const b = new Date(String(dob).slice(0, 10)), e = asOf ? new Date(String(asOf).slice(0, 10)) : new Date();
+  if (isNaN(b) || isNaN(e)) return { y: "", m: "" };
+  let months = (e.getFullYear() - b.getFullYear()) * 12 + (e.getMonth() - b.getMonth());
+  if (e.getDate() < b.getDate()) months -= 1;
+  if (months < 0) return { y: "", m: "" };
+  return { y: toBnDigits(Math.floor(months / 12)), m: toBnDigits(months % 12) };
+}
+const ADM_ADDR_LABEL = { co: "C/O", village: "গ্রাম", union: "ইউনিয়ন", ward: "ওয়ার্ড", po: "ডাকঘর", upazila: "উপজেলা", district: "জেলা" };
+function admAddrLine(s, prefix) {
+  return ADDRESS_FIELDS.map(f => s[addrKey(prefix, f)] && `${ADM_ADDR_LABEL[f]}: ${s[addrKey(prefix, f)]}`).filter(Boolean).join(", ");
+}
+// One printed "label : ______" item. `f` = flex weight (width share), `w` = fixed width in mm.
+function AdmL({ label, value, f = 1, w }) {
   return (
-    <div className="doc-preview admission-form-print adm-full-bleed">
-      <div className="adm-header">
-        <div className="adm-header-row">
-          <div className="adm-header-logo">
-            {config.schoolLogo ? <img src={config.schoolLogo} alt="" /> : null}
+    <span className="al" style={w ? { flex: `0 0 ${w}mm` } : { flex: f }}>
+      <span className="alb">{label} :</span><span className="av">{value}</span>
+    </span>
+  );
+}
+function AdmOpt({ on, children }) { return <span className="aopt"><i className={"cb" + (on ? " on" : "")} />{children}</span>; }
+function AdmSec({ no, bn, en }) {
+  return <div className="asec"><span className="asec-pill"><b>{no}. {bn}</b> <span>({en})</span></span><span className="asec-line" /></div>;
+}
+
+// Admission Form — laid out exactly like the school's PDF admission form (A4, 0.5in margins).
+function AdmissionFormPrint({ student, config }) {
+  const s = migrateAddressFields(student);
+  const nameBnSchool = config.schoolNameBn || config.schoolName || "";
+  const nameEn = config.schoolNameEn || "";
+  const address = config.schoolAddressBn || config.schoolAddress || "";
+  const age = admAge(s.dob, s.admissionDate);
+  const is = (k, v) => (s[k] || "") === v;
+  return (
+    <div className="adm-pdf" data-no-i18n="1">
+      {config.schoolLogo && <img className="ap-wm" src={config.schoolLogo} alt="" />}
+      <div className="ap-head">
+        <div className="ap-logo">{config.schoolLogo ? <img src={config.schoolLogo} alt="" /> : null}</div>
+        <div className="ap-head-c">
+          <div className="ap-bism">বিসমিল্লাহির রহমানির রহিম</div>
+          <div className="ap-sname">{nameBnSchool}</div>
+          {nameEn && <div className="ap-sname-en">{String(nameEn).toUpperCase()}</div>}
+          {address && <div className="ap-saddr">{address}</div>}
+          {config.establishedYear && <div className="ap-est">স্থাপিত- {toBnDigits(config.establishedYear)} খ্রিঃ</div>}
+          {config.schoolEmail && <div className="ap-mail">E-mail: {config.schoolEmail}</div>}
+        </div>
+        <div className="ap-photo">{s.photoUrl ? <img src={s.photoUrl} alt="" /> : <span>ছবি</span>}</div>
+      </div>
+      <div className="ap-title"><span>ভর্তি আবেদন পত্র</span></div>
+
+      <div className="ap-body">
+        <div className="ar"><AdmL label="ভর্তিচ্ছুক শ্রেণি" value={s.className} f={1} /><AdmL label="শিক্ষাবর্ষ / বৎসর" value={toBnDigits(s.session)} f={1} /></div>
+
+        <AdmSec no="১" bn="সাধারণ তথ্য" en="General Information" />
+        <div className="ar"><AdmL label="শিক্ষার্থীর নাম (বাংলা)" value={s.nameBn} /></div>
+        <div className="ar"><AdmL label="শিক্ষার্থীর নাম (ইংরেজি)" value={s.name} /></div>
+        <div className="ar">
+          <AdmL label="জন্ম তারিখ (দিন/মাস/সাল)" value={admDate(s.dob)} f={1.3} />
+          <AdmL label="বয়স" value={age.y} w={13} /><span className="alb">বছর</span>
+          <span className="av" style={{ flex: "0 0 9mm" }}>{age.m}</span><span className="alb">মাস</span>
+          <AdmL label="জন্ম নিবন্ধন নম্বর" value={toBnDigits(s.nidOrBirthNo)} f={1.4} />
+        </div>
+        <div className="ar">
+          <span className="alb">লিঙ্গ :</span>
+          <AdmOpt on={s.gender === "Male"}>ছেলে</AdmOpt><AdmOpt on={s.gender === "Female"}>মেয়ে</AdmOpt><AdmOpt on={s.gender === "Other"}>অন্যান্য</AdmOpt>
+          <AdmL label="ধর্ম" value={s.religion} f={1} /><AdmL label="জাতীয়তা" value={s.nationality} f={1} />
+        </div>
+
+        <AdmSec no="২" bn="পারিবারিক তথ্য" en="Family Information" />
+        <div className="ar"><AdmL label="পিতার নাম (বাংলা)" value={s.fatherName} /><AdmL label="পিতার নাম (ইংরেজি)" value={s.fatherNameEn} /></div>
+        <div className="ar"><AdmL label="পিতার এনআইডি নম্বর" value={toBnDigits(s.fatherNid)} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.fatherPhone)} /><AdmL label="পিতার পেশা" value={s.fatherOccupation} /></div>
+        <div className="ar"><AdmL label="মাতার নাম (বাংলা)" value={s.motherName} /><AdmL label="মাতার নাম (ইংরেজি)" value={s.motherNameEn} /></div>
+        <div className="ar"><AdmL label="মাতার এনআইডি নম্বর" value={toBnDigits(s.motherNid)} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.motherPhone)} /><AdmL label="মাতার পেশা" value={s.motherOccupation} /></div>
+        <div className="ar"><AdmL label="অভিভাবকের নাম (যদি প্রযোজ্য)" value={s.guardianName} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.guardianPhone)} /><AdmL label="ভাইবোনের সংখ্যা" value={toBnDigits(s.siblings)} f={0.7} /></div>
+        <div className="ar"><AdmL label="শিক্ষার্থীর বর্তমান ঠিকানা" value={admAddrLine(s, "present")} /></div>
+        <div className="ar"><AdmL label="শিক্ষার্থীর স্থায়ী ঠিকানা" value={admAddrLine(s, "permanent")} /></div>
+
+        <AdmSec no="৩" bn="শিক্ষাগত তথ্য" en="Educational Background" />
+        <div className="ar"><AdmL label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)" value={s.previousInstitute} f={1.5} /><AdmL label="শ্রেণি" value={s.previousClass} f={0.8} /><AdmL label="পূর্ববর্তী শ্রেণির ফলাফল" value={s.previousResult} f={1} /></div>
+
+        <AdmSec no="৪" bn="স্বাস্থ্য সংক্রান্ত তথ্য" en="Health Information" />
+        <div className="ar">
+          <span className="alb"><u>(ক) মৌলিক :</u></span><span className="alb">রক্তের গ্রুপ :</span>
+          {BLOOD_GROUPS.map(g => <AdmOpt key={g} on={s.bloodGroup === g}>{g}</AdmOpt>)}
+          <AdmL label="উচ্চতা" value={toBnDigits(s.heightCm)} w={20} /><span className="alb">সেমি</span>
+          <AdmL label="ওজন" value={toBnDigits(s.weightKg)} w={18} /><span className="alb">কেজি</span>
+        </div>
+        <div className="ar">
+          <span className="alb"><u>(খ) দৃষ্টিশক্তি ও শারীরিক অবস্থা :</u></span><span className="alb">দৃষ্টিশক্তি :</span>
+          <AdmOpt on={is("visionStatus", "স্বাভাবিক")}>স্বাভাবিক</AdmOpt><AdmOpt on={is("visionStatus", "দুর্বল")}>দুর্বল</AdmOpt><AdmOpt on={is("visionStatus", "চশমা ব্যবহার করে")}>চশমা ব্যবহার করে</AdmOpt>
+        </div>
+        <div className="ar">
+          <span className="alb">শ্রবণশক্তি :</span><AdmOpt on={is("hearingStatus", "স্বাভাবিক")}>স্বাভাবিক</AdmOpt><AdmOpt on={is("hearingStatus", "সমস্যা আছে")}>সমস্যা আছে</AdmOpt>
+          <span className="alb" style={{ marginLeft: "2mm" }}>শারীরিক প্রতিবন্ধকতা :</span><AdmOpt on={is("disability", "আছে")}>আছে</AdmOpt><AdmOpt on={is("disability", "নেই")}>নেই</AdmOpt>
+          <AdmL label="থাকলে বিস্তারিত" value={s.disabilityDetails} f={1} />
+        </div>
+        <div className="ap-vh"><b>(গ) টিকাদান</b> <span>(Vaccination Record)</span></div>
+        <table className="ap-vt">
+          <thead><tr><th>টিকার নাম</th><th style={{ width: "34mm" }}>গ্রহণ করা হয়েছে</th><th style={{ width: "34mm" }}>তারিখ</th></tr></thead>
+          <tbody>
+            {VACCINES.map(([name, k]) => (
+              <tr key={k}>
+                <td>{name}</td>
+                <td><AdmOpt on={s["vac" + k] === "হ্যাঁ"}>হ্যাঁ</AdmOpt><AdmOpt on={s["vac" + k] === "না"}>না</AdmOpt></td>
+                <td>{admDate(s["vac" + k + "Date"])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="ap-vh"><b>(ঘ) রোগ সংক্রান্ত তথ্য</b></div>
+        <div className="ar">
+          <span className="alb">থ্যালাসেমিয়া :</span><AdmOpt on={is("thalassemia", "আক্রান্ত")}>আক্রান্ত</AdmOpt><AdmOpt on={is("thalassemia", "বাহক")}>বাহক</AdmOpt><AdmOpt on={is("thalassemia", "না")}>না</AdmOpt>
+          <span className="alb" style={{ marginLeft: "2mm" }}>দুরারোগ্য রোগ (যদি থাকে) :</span><AdmOpt on={is("chronicDisease", "আছে")}>আছে</AdmOpt><AdmOpt on={is("chronicDisease", "নেই")}>নেই</AdmOpt>
+          <AdmL label="থাকলে উল্লেখ করুন" value={s.chronicDetails} f={1} />
+        </div>
+        <div className="ar"><AdmL label="এলার্জি (যদি থাকে)" value={s.allergy} /><AdmL label="মৃগী রোগ (যদি থাকে)" value={s.epilepsy} /></div>
+
+        <AdmSec no="৫" bn="জরুরি যোগাযোগ" en="Emergency Contact" />
+        <div className="ar"><AdmL label="জরুরি যোগাযোগের নাম" value={s.emergencyName} /><AdmL label="সম্পর্ক" value={s.emergencyRelation} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.emergencyPhone)} /></div>
+
+        <div className="ap-bot">
+          <div className="ap-decl">
+            <AdmSec no="৬" bn="ঘোষণা" en="Declaration" />
+            <p>আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সঠিক ও সত্য।</p>
+            <div className="ap-sigline"><span>পিতা/মাতা/অভিভাবকের স্বাক্ষর : ...................</span></div>
+            <div className="ap-sigline"><span>তারিখ : ......................</span></div>
           </div>
-          <div className="adm-header-center">
-            <AutoFitLine className="adm-school-name" text={config.schoolName || "School Name"} maxPt={17} />
-            {config.schoolAddress && <div className="adm-school-address">{config.schoolAddress}</div>}
-            {schoolContactText(config) && (
-              <div className="adm-school-contact">
-                {schoolContactText(config)}
-              </div>
-            )}
-            <div className="adm-form-title">ADMISSION FORM</div>
-          </div>
-          <div className="adm-header-photo">
-            {student.photoUrl ? <img src={student.photoUrl} alt="" /> : null}
+          <div className="ap-office">
+            <AdmSec no="৭" bn="অফিস ব্যবহার" en="For Office Use Only" />
+            <div className="ap-obox">
+              <div className="ar"><AdmL label="ভর্তি নম্বর" value={toBnDigits(s.studentId)} /><AdmL label="ভর্তি তারিখ" value={admDate(s.admissionDate)} /></div>
+              <div className="ar"><AdmL label="শ্রেণি" value={s.className} /></div>
+              <div className="ar"><AdmL label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম ও স্বাক্ষর" value={s.responsibleTeacher} /></div>
+            </div>
           </div>
         </div>
-        <hr className="adm-divider" />
-        <div className="adm-form-no">Form No: <span className="mono">{student.admissionFormNo || "—"}</span></div>
       </div>
 
-      <div className="adm-fields-grid">
-        {dataFields.map(([name, value]) => <FieldRow key={name} name={name} value={value} />)}
+      <div className="ap-foot">
+        <div><b>শ্রেণি শিক্ষক</b><br />{nameBnSchool}</div>
+        <div><b>প্রধান শিক্ষক</b><br />{nameBnSchool}</div>
       </div>
-
-      <div className="adm-section-title">Permanent Address</div>
-      <div className="adm-address-line">{formatAddress(permanent)}</div>
-
-      <div className="adm-section-title">Present Address</div>
-      <div className="adm-address-line">{formatAddress(present)}</div>
-
-      <div className="adm-section-title">Declaration of Guardian</div>
-      <p className="adm-declaration">
-        I hereby declare that the information provided above is true and correct to the best of my knowledge, and I agree to abide by the rules and regulations of this institution.
-      </p>
-      <div className="adm-signatures">
-        <div className="adm-sig">Student's Signature</div>
-        <div className="adm-sig">Guardian's Signature</div>
-      </div>
-
-      <div className="adm-section-title">Institute Admission Permission</div>
-      <p className="adm-declaration">
-        The admission of the above-named student has been reviewed and is hereby approved by the institute authority, and this student is admitted to the class and section stated above for the current session.
-      </p>
-      <div className="adm-signatures">
-        <div className="adm-sig">Class Teacher</div>
-        <div className="adm-sig">
-          {config.principalSignUrl && <img src={config.principalSignUrl} alt="" className="adm-sig-img" />}
-          Head Teacher{config.principalName ? <><br/>{config.principalName}</> : null}
-        </div>
-      </div>
-
-      <div className="adm-footer">
-        <div className="adm-slogan">Education is the backbone of a nation — building an enlightened generation</div>
-      </div>
-      <div className="adm-credit-outside">@Powered by: AM Shahed: 01605-721296</div>
     </div>
   );
 }
 
 function AdmissionFormPrintModal({ student, config, onClose }) {
-  usePrintChrome({ hideFooter: true }); // admission form prints its own footer with slogan + credit
+  usePrintChrome({ hideFooter: true, hideWatermark: true }); // the form carries its own watermark
   return (
-    <Modal title={`Admission Form — ${student.name}`} onClose={onClose} size="lg"
+    <Modal title={`Admission Form — ${student.name || student.nameBn || ""}`} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <FitPage><AdmissionFormPrint student={student} config={config} /></FitPage>
     </Modal>
@@ -4437,8 +4583,19 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
   const [form, setForm] = useState(migrateAddressFields(normalizeDates(student)));
   const [showPrint, setShowPrint] = useState(false);
   const [saving, setSaving] = useState(false);
-  usePrintChrome({ hideFooter: true }); // admission form prints its own footer with slogan + credit
+  usePrintChrome({ hideFooter: true, hideWatermark: true }); // the admission form carries its own watermark
   const set = (k) => (e) => setForm({ ...form, [k]: e && e.target ? e.target.value : e });
+  // Radio-style group (stores the chosen text; click the selected one again to clear it).
+  const radio = (key, options) => (
+    <div className="adm-radio">
+      {options.map(([val, label]) => (
+        <label key={val}>
+          <input type="radio" name={key} checked={(form[key] || "") === val} onChange={() => setForm(f => ({ ...f, [key]: val }))} onClick={() => { if ((form[key] || "") === val) setForm(f => ({ ...f, [key]: "" })); }} />{label}
+        </label>
+      ))}
+    </div>
+  );
+  const YN = [["আছে", "আছে"], ["নেই", "নেই"]];
 
   function handleClassChange(e) {
     const className = e.target.value;
@@ -4474,7 +4631,8 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
   // print preview so there's always a clear on-screen confirmation that the update went through.
   async function handleSave() {
     setSaving(true);
-    const saved = await onSave(form);
+    // Student Name (English) is the main display name across the app; fall back to the Bangla name.
+    const saved = await onSave({ ...form, name: form.name || form.nameBn || "" });
     setSaving(false);
     if (saved) {
       setForm(migrateAddressFields(normalizeDates(saved)));
@@ -4496,65 +4654,132 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
         </>
       )}>
       {showPrint ? (
-        <AdmissionFormPrint student={form} config={config} />
+        <FitPage><AdmissionFormPrint student={form} config={config} /></FitPage>
       ) : (
-      <div>
+      <div data-no-i18n="1">
+      <div className="adm-form-sec" style={{ marginTop: 0 }}>১. সাধারণ তথ্য <span>(General Information)</span></div>
       <div className="form-grid">
-        <Field label="Student ID" hint="auto-generated"><input type="text" value={form.studentId} readOnly style={{ background: "var(--paper)", fontWeight: 700 }} className="mono" /></Field>
-        <Field label="Form No." hint="auto-generated"><input type="text" value={form.admissionFormNo || ""} readOnly style={{ background: "var(--paper)", fontWeight: 700 }} className="mono" /></Field>
-        <Field label="Admission Date"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
-        <Field label="Class" hint="current class"><select value={form.className} onChange={handleClassChange}>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="Section"><select value={form.section} onChange={set("section")}>{SECTIONS.map(s => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="Subject"><select value={form.subjectGroup || SUBJECT_GROUPS[0]} onChange={set("subjectGroup")}>{SUBJECT_GROUPS.map(s => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="Roll Number" hint={!form.id ? "auto-filled from class" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
-        <Field label="Student Name"><input type="text" value={form.name} onChange={set("name")} placeholder="Student's full name" /></Field>
-        <Field label="Father's Name"><input type="text" value={form.fatherName} onChange={set("fatherName")} /></Field>
-        <Field label="Mother's Name"><input type="text" value={form.motherName} onChange={set("motherName")} /></Field>
-        <Field label="Date of Birth"><input type="date" value={(form.dob || "").slice(0, 10)} onChange={set("dob")} /></Field>
-        <Field label="Age" hint="auto-calculated"><input type="text" value={calcAge(form.dob, form.admissionDate)} readOnly style={{ background: "var(--paper)" }} /></Field>
-        <Field label="Gender"><select value={form.gender} onChange={set("gender")}>{GENDERS.map(g => <option key={g}>{g}</option>)}</select></Field>
-        <Field label="Session" hint="e.g. 2025-2026"><input type="text" value={form.session || ""} onChange={set("session")} /></Field>
-        <Field label="Previous Institute Name"><input type="text" value={form.previousInstitute || ""} onChange={set("previousInstitute")} /></Field>
-        <Field label="Previous Class"><input type="text" value={form.previousClass || ""} onChange={set("previousClass")} /></Field>
-        <Field label="Blood Group"><select value={form.bloodGroup} onChange={set("bloodGroup")}><option value="">—</option>{BLOOD_GROUPS.map(b => <option key={b}>{b}</option>)}</select></Field>
-        <Field label="NID / Birth No"><input type="text" value={form.nidOrBirthNo || ""} onChange={set("nidOrBirthNo")} /></Field>
-        <Field label="Mobile No"><input type="tel" value={form.phone} onChange={set("phone")} /></Field>
-        <Field label="Guardian's Name"><input type="text" value={form.guardianName || ""} onChange={set("guardianName")} /></Field>
-        <Field label="Relation with Guardian"><select value={form.guardianRelation || GUARDIAN_RELATIONS[0]} onChange={set("guardianRelation")}>{GUARDIAN_RELATIONS.map(r => <option key={r}>{r}</option>)}</select></Field>
-        <Field label="Mobile No (Guardian)"><input type="tel" value={form.guardianPhone} onChange={set("guardianPhone")} /></Field>
-        <Field label="Status"><select value={form.status} onChange={set("status")}><option>Active</option><option>Inactive</option><option>Graduated</option></select></Field>
-        <PhotoBox label="Student Photo" folder="students" config={config} existingUrl={form.photoUrl} onUploaded={(url) => setForm(f => ({ ...f, photoUrl: url }))} />
+        <Field label="ভর্তিচ্ছুক শ্রেণি"><select value={form.className} onChange={handleClassChange}>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></Field>
+        <Field label="শিক্ষাবর্ষ / বৎসর" hint="যেমন ২০২৬"><input type="text" value={form.session || ""} onChange={set("session")} /></Field>
+        <Field label="শিক্ষার্থীর নাম (বাংলা)"><input type="text" value={form.nameBn || ""} onChange={set("nameBn")} /></Field>
+        <Field label="শিক্ষার্থীর নাম (ইংরেজি)"><input type="text" value={form.name} onChange={set("name")} /></Field>
+        <Field label="জন্ম তারিখ"><input type="date" value={(form.dob || "").slice(0, 10)} onChange={set("dob")} /></Field>
+        <Field label="বয়স" hint="অটো"><input type="text" value={(() => { const a = admAge(form.dob, form.admissionDate); return a.y === "" ? "" : `${a.y} বছর ${a.m} মাস`; })()} readOnly style={{ background: "var(--paper)" }} /></Field>
+        <Field label="জন্ম নিবন্ধন নম্বর"><input type="text" value={form.nidOrBirthNo || ""} onChange={set("nidOrBirthNo")} /></Field>
+        <Field label="লিঙ্গ">{radio("gender", [["Male", "ছেলে"], ["Female", "মেয়ে"], ["Other", "অন্যান্য"]])}</Field>
+        <Field label="ধর্ম"><input type="text" value={form.religion || ""} onChange={set("religion")} /></Field>
+        <Field label="জাতীয়তা"><input type="text" value={form.nationality || ""} onChange={set("nationality")} /></Field>
+        <PhotoBox label="ছবি" folder="students" config={config} existingUrl={form.photoUrl} onUploaded={(url) => setForm(f => ({ ...f, photoUrl: url }))} />
+      </div>
+
+      <div className="adm-form-sec">২. পারিবারিক তথ্য <span>(Family Information)</span></div>
+      <div className="form-grid">
+        <Field label="পিতার নাম (বাংলা)"><input type="text" value={form.fatherName || ""} onChange={set("fatherName")} /></Field>
+        <Field label="পিতার নাম (ইংরেজি)"><input type="text" value={form.fatherNameEn || ""} onChange={set("fatherNameEn")} /></Field>
+        <Field label="পিতার এনআইডি নম্বর"><input type="text" value={form.fatherNid || ""} onChange={set("fatherNid")} /></Field>
+        <Field label="পিতার মোবাইল নম্বর"><input type="tel" value={form.fatherPhone || ""} onChange={set("fatherPhone")} /></Field>
+        <Field label="পিতার পেশা"><input type="text" value={form.fatherOccupation || ""} onChange={set("fatherOccupation")} /></Field>
+        <div />
+        <Field label="মাতার নাম (বাংলা)"><input type="text" value={form.motherName || ""} onChange={set("motherName")} /></Field>
+        <Field label="মাতার নাম (ইংরেজি)"><input type="text" value={form.motherNameEn || ""} onChange={set("motherNameEn")} /></Field>
+        <Field label="মাতার এনআইডি নম্বর"><input type="text" value={form.motherNid || ""} onChange={set("motherNid")} /></Field>
+        <Field label="মাতার মোবাইল নম্বর"><input type="tel" value={form.motherPhone || ""} onChange={set("motherPhone")} /></Field>
+        <Field label="মাতার পেশা"><input type="text" value={form.motherOccupation || ""} onChange={set("motherOccupation")} /></Field>
+        <div />
+        <Field label="অভিভাবকের নাম (যদি প্রযোজ্য)"><input type="text" value={form.guardianName || ""} onChange={set("guardianName")} /></Field>
+        <Field label="অভিভাবকের মোবাইল নম্বর"><input type="tel" value={form.guardianPhone || ""} onChange={set("guardianPhone")} /></Field>
+        <Field label="ভাইবোনের সংখ্যা"><input type="text" value={form.siblings || ""} onChange={set("siblings")} /></Field>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)", marginBottom: 8 }}>Present Address</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)", marginBottom: 8 }}>শিক্ষার্থীর বর্তমান ঠিকানা</div>
         <div className="form-grid cols-3">
           <Field label="C/O"><input type="text" value={form.presentCo} onChange={(e) => handlePresentChange("co", e.target.value)} /></Field>
-          <Field label="Village"><input type="text" value={form.presentVillage} onChange={(e) => handlePresentChange("village", e.target.value)} /></Field>
-          <Field label="Union"><input type="text" value={form.presentUnion} onChange={(e) => handlePresentChange("union", e.target.value)} /></Field>
-          <Field label="Ward No"><input type="text" value={form.presentWard} onChange={(e) => handlePresentChange("ward", e.target.value)} /></Field>
-          <Field label="P/O"><input type="text" value={form.presentPo} onChange={(e) => handlePresentChange("po", e.target.value)} /></Field>
-          <Field label="Upazila"><input type="text" value={form.presentUpazila} onChange={(e) => handlePresentChange("upazila", e.target.value)} /></Field>
-          <Field label="District" span2><input type="text" value={form.presentDistrict} onChange={(e) => handlePresentChange("district", e.target.value)} /></Field>
+          <Field label="গ্রাম"><input type="text" value={form.presentVillage} onChange={(e) => handlePresentChange("village", e.target.value)} /></Field>
+          <Field label="ইউনিয়ন"><input type="text" value={form.presentUnion} onChange={(e) => handlePresentChange("union", e.target.value)} /></Field>
+          <Field label="ওয়ার্ড"><input type="text" value={form.presentWard} onChange={(e) => handlePresentChange("ward", e.target.value)} /></Field>
+          <Field label="ডাকঘর"><input type="text" value={form.presentPo} onChange={(e) => handlePresentChange("po", e.target.value)} /></Field>
+          <Field label="উপজেলা"><input type="text" value={form.presentUpazila} onChange={(e) => handlePresentChange("upazila", e.target.value)} /></Field>
+          <Field label="জেলা" span2><input type="text" value={form.presentDistrict} onChange={(e) => handlePresentChange("district", e.target.value)} /></Field>
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)" }}>Permanent Address</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)" }}>শিক্ষার্থীর স্থায়ী ঠিকানা</div>
           <label style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 400, cursor: "pointer" }}>
-            <input type="checkbox" checked={!!form.sameAsPresent} onChange={toggleSameAddress} /> Same as present address
+            <input type="checkbox" checked={!!form.sameAsPresent} onChange={toggleSameAddress} /> বর্তমান ঠিকানার মতোই
           </label>
         </div>
         <div className="form-grid cols-3">
           <Field label="C/O"><input type="text" value={form.permanentCo} onChange={(e) => handlePermanentChange("co", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="Village"><input type="text" value={form.permanentVillage} onChange={(e) => handlePermanentChange("village", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="Union"><input type="text" value={form.permanentUnion} onChange={(e) => handlePermanentChange("union", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="Ward No"><input type="text" value={form.permanentWard} onChange={(e) => handlePermanentChange("ward", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="P/O"><input type="text" value={form.permanentPo} onChange={(e) => handlePermanentChange("po", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="Upazila"><input type="text" value={form.permanentUpazila} onChange={(e) => handlePermanentChange("upazila", e.target.value)} disabled={form.sameAsPresent} /></Field>
-          <Field label="District" span2><input type="text" value={form.permanentDistrict} onChange={(e) => handlePermanentChange("district", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="গ্রাম"><input type="text" value={form.permanentVillage} onChange={(e) => handlePermanentChange("village", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="ইউনিয়ন"><input type="text" value={form.permanentUnion} onChange={(e) => handlePermanentChange("union", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="ওয়ার্ড"><input type="text" value={form.permanentWard} onChange={(e) => handlePermanentChange("ward", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="ডাকঘর"><input type="text" value={form.permanentPo} onChange={(e) => handlePermanentChange("po", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="উপজেলা"><input type="text" value={form.permanentUpazila} onChange={(e) => handlePermanentChange("upazila", e.target.value)} disabled={form.sameAsPresent} /></Field>
+          <Field label="জেলা" span2><input type="text" value={form.permanentDistrict} onChange={(e) => handlePermanentChange("district", e.target.value)} disabled={form.sameAsPresent} /></Field>
         </div>
+      </div>
+
+
+      <div className="adm-form-sec">৩. শিক্ষাগত তথ্য <span>(Educational Background)</span></div>
+      <div className="form-grid cols-3">
+        <Field label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)"><input type="text" value={form.previousInstitute || ""} onChange={set("previousInstitute")} /></Field>
+        <Field label="শ্রেণি"><input type="text" value={form.previousClass || ""} onChange={set("previousClass")} /></Field>
+        <Field label="পূর্ববর্তী শ্রেণির ফলাফল"><input type="text" value={form.previousResult || ""} onChange={set("previousResult")} /></Field>
+      </div>
+
+      <div className="adm-form-sec">৪. স্বাস্থ্য সংক্রান্ত তথ্য <span>(Health Information)</span></div>
+      <div className="form-grid">
+        <Field label="(ক) রক্তের গ্রুপ" span2>{radio("bloodGroup", BLOOD_GROUPS.map(g => [g, g]))}</Field>
+        <Field label="উচ্চতা (সেমি)"><input type="text" value={form.heightCm || ""} onChange={set("heightCm")} /></Field>
+        <Field label="ওজন (কেজি)"><input type="text" value={form.weightKg || ""} onChange={set("weightKg")} /></Field>
+        <Field label="(খ) দৃষ্টিশক্তি">{radio("visionStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["দুর্বল", "দুর্বল"], ["চশমা ব্যবহার করে", "চশমা ব্যবহার করে"]])}</Field>
+        <Field label="শ্রবণশক্তি">{radio("hearingStatus", [["স্বাভাবিক", "স্বাভাবিক"], ["সমস্যা আছে", "সমস্যা আছে"]])}</Field>
+        <Field label="শারীরিক প্রতিবন্ধকতা">{radio("disability", YN)}</Field>
+        <Field label="থাকলে বিস্তারিত"><input type="text" value={form.disabilityDetails || ""} onChange={set("disabilityDetails")} /></Field>
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 700, margin: "14px 0 6px" }}>(গ) টিকাদান <span style={{ fontWeight: 400 }}>(Vaccination Record)</span></div>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>টিকার নাম</th><th>গ্রহণ করা হয়েছে</th><th>তারিখ</th></tr></thead>
+          <tbody>
+            {VACCINES.map(([name, k]) => (
+              <tr key={k}>
+                <td style={{ fontSize: 12.5 }}>{name}</td>
+                <td>{radio("vac" + k, [["হ্যাঁ", "হ্যাঁ"], ["না", "না"]])}</td>
+                <td><input type="date" value={(form["vac" + k + "Date"] || "").slice(0, 10)} onChange={set("vac" + k + "Date")} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 700, margin: "14px 0 6px" }}>(ঘ) রোগ সংক্রান্ত তথ্য</div>
+      <div className="form-grid">
+        <Field label="থ্যালাসেমিয়া">{radio("thalassemia", [["আক্রান্ত", "আক্রান্ত"], ["বাহক", "বাহক"], ["না", "না"]])}</Field>
+        <Field label="দুরারোগ্য রোগ (যদি থাকে)">{radio("chronicDisease", YN)}</Field>
+        <Field label="থাকলে উল্লেখ করুন" span2><input type="text" value={form.chronicDetails || ""} onChange={set("chronicDetails")} /></Field>
+        <Field label="এলার্জি (যদি থাকে)"><input type="text" value={form.allergy || ""} onChange={set("allergy")} /></Field>
+        <Field label="মৃগী রোগ (যদি থাকে)"><input type="text" value={form.epilepsy || ""} onChange={set("epilepsy")} /></Field>
+      </div>
+
+      <div className="adm-form-sec">৫. জরুরি যোগাযোগ <span>(Emergency Contact)</span></div>
+      <div className="form-grid cols-3">
+        <Field label="জরুরি যোগাযোগের নাম"><input type="text" value={form.emergencyName || ""} onChange={set("emergencyName")} /></Field>
+        <Field label="সম্পর্ক"><input type="text" value={form.emergencyRelation || ""} onChange={set("emergencyRelation")} /></Field>
+        <Field label="মোবাইল নম্বর"><input type="tel" value={form.emergencyPhone || ""} onChange={set("emergencyPhone")} /></Field>
+      </div>
+
+      <div className="adm-form-sec">৬. ঘোষণা <span>(Declaration)</span> &nbsp;|&nbsp; ৭. অফিস ব্যবহার <span>(For Office Use Only)</span></div>
+      <div className="form-grid">
+        <Field label="ভর্তি নম্বর" hint="অটো"><input type="text" value={form.studentId} readOnly style={{ background: "var(--paper)", fontWeight: 700 }} className="mono" /></Field>
+        <Field label="ভর্তি তারিখ"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
+        <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><input type="text" value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")} /></Field>
+        <Field label="ফর্ম নং" hint="অটো"><input type="text" value={form.admissionFormNo || ""} readOnly style={{ background: "var(--paper)" }} className="mono" /></Field>
+        <Field label="সেকশন"><select value={form.section} onChange={set("section")}>{SECTIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
+        <Field label="রোল নম্বর" hint={!form.id ? "ক্লাস অনুযায়ী অটো" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
+        <Field label="অবস্থা"><select value={form.status} onChange={set("status")}><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option><option value="Graduated">উত্তীর্ণ</option></select></Field>
       </div>
 
       </div>
@@ -8236,6 +8461,7 @@ function i18nNode(node, lang) {
   if (node.nodeType === 3) {
     const parent = node.parentNode;
     if (!parent || I18N_SKIP.has(parent.nodeName)) return;
+    if (parent.closest && parent.closest("[data-no-i18n]")) return; // e.g. the Bangla admission form
     const next = i18nText(node.nodeValue, lang);
     if (next !== node.nodeValue) {
       // An <option> without its own value attribute uses its text as its value — freeze the
@@ -8246,6 +8472,7 @@ function i18nNode(node, lang) {
     return;
   }
   if (node.nodeType !== 1) return;
+  if (node.closest && node.closest("[data-no-i18n]")) return;
   if (node.hasAttribute) {
     ["placeholder", "title"].forEach(a => {
       if (node.hasAttribute(a)) { const v = node.getAttribute(a), n = i18nText(v, lang); if (n !== v) node.setAttribute(a, n); }
