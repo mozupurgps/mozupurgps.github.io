@@ -249,12 +249,13 @@ input,select,textarea{font-family:inherit;}
 .app-footer-social a:hover{background:var(--gold);color:var(--moss-deep);}
 .app-footer-social svg{width:16px;height:16px;fill:currentColor;}
 .app-footer-contact{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;}
+.afc-phones{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
 .app-footer-contact .afc-title{font-weight:700;color:#fff;margin-bottom:2px;}
 .app-footer-contact a{color:inherit;text-decoration:none;}
 .app-footer-contact a:hover{text-decoration:underline;}
 .app-footer-address{text-align:center;margin-top:10px;font-weight:600;}
 .app-footer-copy{text-align:center;margin-top:3px;font-size:11.5px;color:#a9c2b2;}
-@media(max-width:640px){.app-footer{padding:12px 14px;}.app-footer-row{flex-direction:column;}.app-footer-contact{align-items:center;text-align:center;}}
+@media(max-width:640px){.afc-phones{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 16px;}.app-footer{padding:12px 14px;}.app-footer-row{flex-direction:column;}.app-footer-contact{align-items:center;text-align:center;}}
 
 /* ===== Buttons ===== */
 .btn{
@@ -401,11 +402,23 @@ tbody tr:last-child td{border-bottom:none;}
   .pv-zoombar .pv-sep{width:1px;height:18px;background:var(--line);margin:0 3px;}
   .preview-zoom{width:var(--pv-w);zoom:var(--pv-zoom,1);margin:0 auto;}
   /* filter / tab controls that sit above a document stay full-size and readable at any zoom */
-  .preview-zoom > .no-print,.preview-zoom > .tabs{zoom:calc(1 / var(--pv-zoom,1));background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;}
-  .preview-zoom .doc-preview,.preview-zoom .adm-pdf,.preview-zoom .adm-full-bleed,.preview-zoom .admission-form-print,
+  .preview-zoom > .no-print,.preview-zoom > .tabs,.preview-zoom .pv-paper > .no-print,.preview-zoom .pv-paper > .tabs{zoom:calc(1 / var(--pv-zoom,1));background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;}
+  .preview-zoom .adm-paper{width:210mm;height:297mm;box-sizing:border-box;padding:12.7mm;background:#fff;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .preview-zoom .adm-paper{position:relative;}
+  .preview-zoom .pv-paper{position:relative;box-sizing:border-box;background:#fff;margin:0 auto;padding:12.7mm;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .preview-zoom .pv-paper.portrait{width:210mm;min-height:297mm;}
+  .preview-zoom .pv-paper.landscape{width:297mm;min-height:210mm;}
+  .preview-zoom .pv-paper .doc-preview{box-shadow:none;border:none;padding:0;max-width:none;width:auto;margin:0;background:none;}
+  .preview-zoom .pv-paper-foot{position:absolute;right:12.7mm;bottom:0;height:12.7mm;display:flex;align-items:center;font-size:8px;line-height:1;color:#444;}
+  .preview-zoom .notice-print,.preview-zoom .protyon-print{position:relative;}
+  .preview-zoom .notice-print::after{right:0.8in !important;}
+  .preview-zoom .notice-print::after,.preview-zoom .protyon-print::after{content:"@PoweredBy: AM Shahed: 01605-721296";position:absolute;right:0.5in;bottom:0;height:0.5in;display:flex;align-items:center;font-size:8px;line-height:1;color:#444;}
+  .preview-zoom .adm-paper .adm-pdf{border-color:transparent;}
+  .preview-zoom .adm-paper-foot{display:flex;position:absolute;left:12.7mm;right:12.7mm;bottom:0;height:12.7mm;align-items:center;justify-content:flex-end;font-size:8px;line-height:1;color:#444;}
+  .preview-zoom .adm-a4{width:210mm;min-height:297mm;box-sizing:border-box;padding:12mm 12mm 14mm;background:#fff;margin:0 auto;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .preview-zoom .doc-preview,.preview-zoom .adm-full-bleed,.preview-zoom .admission-form-print,
   .preview-zoom .letter-print,.preview-zoom .notice-print,.preview-zoom .invoice-doc-print,.preview-zoom .protyon-print,
   .preview-zoom .marksheet-page,.preview-zoom .inv-print-pair{box-shadow:0 2px 18px rgba(27,35,44,0.22);}
-  .preview-zoom .adm-pdf{border-color:transparent;}
 }
 @media screen and (max-width:640px){
   .modal.is-preview .modal-head{padding:8px 12px;}
@@ -465,6 +478,18 @@ tbody tr:last-child td{border-bottom:none;}
 .adm-entry table tbody td{border:1px solid var(--navy-line);padding:7px 12px;}
 .adm-entry table tbody tr:hover{background:#f6f8fd;}
 .adm-entry table tbody tr:last-child td{border-bottom:1px solid var(--navy-line);}
+.adm-entry .adm-vac-wrap{overflow:visible;}
+.adm-entry .adm-vac-wrap table{width:100%;min-width:0;table-layout:auto;}
+/* name column takes all the remaining width; the other two shrink to exactly what they need */
+.adm-entry .adm-vac-wrap th:nth-child(1),.adm-entry .adm-vac-wrap td:nth-child(1){width:100%;max-width:0;overflow:hidden;white-space:nowrap;}
+.adm-entry .adm-vac-wrap th:nth-child(2),.adm-entry .adm-vac-wrap td:nth-child(2),
+.adm-entry .adm-vac-wrap th:nth-child(3),.adm-entry .adm-vac-wrap td:nth-child(3){width:1%;white-space:nowrap;}
+.adm-entry .adm-vac-wrap .fit-one{white-space:nowrap;overflow:hidden;display:block;}
+.adm-entry .adm-vac-wrap th,.adm-entry .adm-vac-wrap td{padding:6px 8px;}
+.adm-entry .adm-vac-wrap th{font-size:12px;}
+.adm-entry .adm-vac-wrap .adm-radio{flex-wrap:nowrap;flex-direction:row;gap:5px;min-height:0;}
+.adm-entry .adm-vac-wrap .adm-radio label{padding:4px 8px 4px 6px;white-space:nowrap;}
+.adm-entry .adm-vac-wrap input[type=date]{width:112px;min-width:0;box-sizing:border-box;font-size:12px !important;padding:3px 4px !important;min-height:30px;}
 .adm-entry .adm-decl{font-size:13.5px;line-height:1.7;margin:0 0 6px;}
 .adm-entry .adm-decl-note{font-size:12px;color:var(--slate-soft);margin:0;}
 .adm-entry .adm-office{border:1.5px solid var(--navy);background:#f7f9fd;}
@@ -480,11 +505,12 @@ tbody tr:last-child td{border-bottom:none;}
 }
 @media print{ .adm-entry{display:none;} }
 
+.pv-paper-foot,.adm-paper-foot{display:none;} /* screen-only footer simulation (the real footer is .print-footer) */
+.pv-paper-foot,.adm-paper-foot{display:none;} /* screen-only footer simulation (the real footer is .print-footer) */
 /* ===== Dashboard hero ===== */
 .content{overflow-x:clip;}
 .dash-hero{position:relative;border-radius:0;overflow:hidden;width:100vw;max-width:100vw;margin:-26px 0 22px calc(50% - 50vw);min-height:200px;height:clamp(200px,30vw,460px);background:linear-gradient(135deg,var(--moss-deep),var(--moss));box-shadow:var(--shadow-md);}
 .dash-hero img.dash-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-.dash-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,20,32,0.78) 0%,rgba(10,20,32,0.25) 45%,rgba(10,20,32,0) 70%);}
 .dash-hero-text{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:14px;padding:18px max(22px,calc(50vw - 470px));color:#fff;}
 .dash-hero-logo{width:64px;height:64px;flex:0 0 64px;border-radius:12px;background:rgba(255,255,255,0.92);padding:5px;object-fit:contain;}
 .dash-hero-name{font-size:clamp(18px,3vw,30px);font-weight:800;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.45);overflow-wrap:anywhere;}
@@ -539,7 +565,7 @@ tbody tr:last-child td{border-bottom:none;}
 @media print{
   .app-shell > .menubar, .topbar, .no-print{display:none !important;}
   .print-only{display:block;}
-  @page{size:A4;margin:0.5in;}
+  @page{margin:0.5in;}
   body{background:#fff;}
   /* The modal is rendered via a React portal directly under <body>, as a sibling of #root.
      When printing a modal's document, hide #root entirely (not just .content) — otherwise
@@ -550,29 +576,29 @@ tbody tr:last-child td{border-bottom:none;}
   .modal-head,.modal-foot{display:none;}
   .modal-body{padding:0;max-height:none;overflow:visible;position:relative;}
   /* Landscape A4 page for wide tabular data (Due List, Master Fee grid) */
-  @page landscape-a4{size:A4 landscape;margin:0.5in;}
+  @page landscape-a4{margin:0.5in;}
   .print-landscape{page:landscape-a4;}
   /* Fee Invoice / Salary Invoice — its own named A4 landscape page: 0.5in top/left/right but a
      0.4in bottom margin (per spec). These are the OUTER page margins, i.e. each copy's own
      outer edge. The .inv-print-pair gap below is set to 1in — not the page's own margin — so
      that each of the two side-by-side copies effectively also carries its own 0.5in INNER
      margin (left copy's right margin + right copy's left margin = 0.5in + 0.5in = the 1in gap). */
-  @page invoice-page{size:A4 landscape;margin:0.5in;}
+  @page invoice-page{margin:0.5in;}
   .invoice-print-page{page:invoice-page;}
   /* Certificate gets its OWN named page with a smaller page-margin — otherwise the shared
      landscape-a4 page's 0.5in adds ON TOP of .protyon-print's own 0.3in padding, making the real
      printed left/right margin 0.8in instead of the intended 0.3in. Left at 0 here because the
      container's own padding is meant to BE the entire margin. */
-  @page protyon-page{size:A4 landscape;margin:0.5in;}
+  @page protyon-page{margin:0.5in;}
   .protyon-page-landscape{page:protyon-page;}
   /* Join / Resign Letter — A4 portrait, 0.8in top/left/right, 0.5in bottom, no border */
-  @page letter-page{size:A4;margin:0.5in;}
+  @page letter-page{margin:0.5in;}
   .letter-print-page{page:letter-page;}
-  @page notice-page{size:A4;margin:0.5in;}
+  @page notice-page{margin:0.1in 0.1in 0.8in 0.1in;}
   .notice-print-page{page:notice-page;}
   /* Admission Form / Staff Form — A4 portrait with NO page margin: the 0.5in margin is the sheet's
      own padding, so the green header/footer can run edge-to-edge like in the preview. */
-  @page admission-page{size:A4;margin:0.5in;}
+  @page admission-page{margin:0.5in;}
   .admission-page-wrap{page:admission-page;}
   /* On-screen page titles/descriptions are redundant with PrintDocHead's institution header */
   .section-head{display:none !important;}
@@ -603,18 +629,18 @@ tbody tr:last-child td{border-bottom:none;}
   font-family:'Noto Sans Bengali','Inter',sans-serif;font-size:8.3pt;line-height:1.22;display:flex;flex-direction:column;border:1px solid #d5dbe5;}
 .adm-pdf .ap-wm{position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:0.07;pointer-events:none;z-index:0;}
 .adm-pdf > *{position:relative;z-index:1;}
-.adm-pdf .ap-head{display:flex;align-items:center;gap:4mm;background:#eef3ee;border:1px solid #cdd8cd;border-bottom:3px solid var(--navy);padding:2.5mm 4mm;}
-.adm-pdf .ap-logo{width:24mm;height:24mm;flex:0 0 24mm;}
-.adm-pdf .ap-logo img{width:100%;height:100%;object-fit:contain;}
-.adm-pdf .ap-head-c{flex:1;text-align:center;min-width:0;}
-.adm-pdf .ap-bism{font-size:7.5pt;font-weight:700;color:var(--navy);}
-.adm-pdf .ap-sname{font-size:19pt;font-weight:800;color:var(--navy);line-height:1.15;}
-.adm-pdf .ap-sname-en{font-size:11.5pt;font-weight:800;color:var(--navy);letter-spacing:0.02em;}
-.adm-pdf .ap-saddr{font-size:7.6pt;font-weight:700;margin-top:0.6mm;}
-.adm-pdf .ap-est{font-size:7.6pt;font-weight:800;color:#a31515;}
-.adm-pdf .ap-mail{font-size:7.6pt;}
-.adm-pdf .ap-photo{width:28mm;height:33mm;flex:0 0 28mm;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:600;overflow:hidden;}
-.adm-pdf .ap-photo img{width:100%;height:100%;object-fit:cover;}
+.adm-pdf .ap-head,.notice-print .ap-head{display:flex;align-items:center;gap:4mm;background:#eef3ee;border:1px solid #cdd8cd;border-bottom:3px solid var(--navy);padding:2.5mm 4mm;}
+.adm-pdf .ap-logo,.notice-print .ap-logo{width:24mm;height:24mm;flex:0 0 24mm;}
+.adm-pdf .ap-logo img,.notice-print .ap-logo img{width:100%;height:100%;object-fit:contain;}
+.adm-pdf .ap-head-c,.notice-print .ap-head-c{flex:1;text-align:center;min-width:0;}
+.adm-pdf .ap-bism,.notice-print .ap-bism{font-size:7.5pt;font-weight:700;color:var(--navy);}
+.adm-pdf .ap-sname,.notice-print .ap-sname{font-size:19pt;font-weight:800;color:var(--navy);line-height:1.15;}
+.adm-pdf .ap-sname-en,.notice-print .ap-sname-en{font-size:11.5pt;font-weight:800;color:var(--navy);letter-spacing:0.02em;}
+.adm-pdf .ap-saddr,.notice-print .ap-saddr{font-size:7.6pt;font-weight:700;margin-top:0.6mm;}
+.adm-pdf .ap-est,.notice-print .ap-est{font-size:7.6pt;font-weight:800;color:#a31515;}
+.adm-pdf .ap-mail,.notice-print .ap-mail{font-size:7.6pt;}
+.adm-pdf .ap-photo,.notice-print .ap-photo{width:28mm;height:33mm;flex:0 0 28mm;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:600;overflow:hidden;}
+.adm-pdf .ap-photo img,.notice-print .ap-photo img{width:100%;height:100%;object-fit:cover;}
 .adm-pdf .ap-title{text-align:center;margin:2.2mm 0 1mm;}
 .adm-pdf .ap-title span{display:inline-block;font-size:12.5pt;font-weight:800;color:var(--navy);padding:0 8mm 0.6mm;border-bottom:2.5px solid var(--navy);background:#eef3ee;}
 .adm-pdf .ap-body{flex:1;padding:0;display:flex;flex-direction:column;}
@@ -678,6 +704,12 @@ tbody tr:last-child td{border-bottom:none;}
 }
 .doc-preview.half-a4{max-width:100%;width:99mm;min-height:140mm;padding:14mm 10mm;}
 @media print{
+  /* the @page margin (0.5in) is the only margin: no extra on-screen padding/border/width cap */
+  .doc-preview{padding:0;border:none;border-radius:0;max-width:none;}
+  .content{padding:0 !important;overflow:visible !important;}
+  .card,.card-flush{border:none !important;box-shadow:none !important;border-radius:0 !important;}
+  .card:not(.card-flush){padding:0;}
+  .table-wrap{overflow:visible !important;}
   .doc-preview.half-a4{width:100%;min-height:0;box-shadow:none;border:none;}
 }
 
@@ -727,14 +759,23 @@ tbody tr:last-child td{border-bottom:none;}
 
 /* Notice — a plain A4 page (not the ~640px "card" .doc-preview default), no drop shadow */
 .notice-print{
-  font-size:16px;width:210mm;min-height:297mm;max-width:none;
-  box-sizing:border-box;padding:0.5in;border:1px solid var(--line);border-radius:0;
+  --navy:#1f2f7a;font-size:16px;width:210mm;min-height:297mm;max-width:none;
+  box-sizing:border-box;padding:0.1in 0.1in 0.8in;border:1px solid var(--line);border-radius:0;
   display:flex;flex-direction:column;margin:0 auto;box-shadow:none;
 }
-/* Print: page margin is 0.8in top/left/right + 0.5in bottom (named notice-page); the content box
-   is fixed to the printable height (297mm - 0.5in - 0.5in) so nothing spills onto a 2nd page. */
+/* Notice: the header sits 0.1in from the top and 0.1in from the sides (page margin 0.1in/0.1in);
+   the body text keeps 0.8in left/right via .notice-body (0.1in + 0.7in). Bottom margin 0.8in.
+   The box is fixed to the printable height (297mm - 0.1in - 0.8in) so nothing spills onto page 2. */
+.notice-print .ap-photo{width:20mm;height:20mm;flex:0 0 20mm;border:none;}
+.notice-print .ap-logo{width:20mm;height:20mm;flex:0 0 20mm;}
+.notice-print .ap-head{gap:3mm;padding:2.5mm 3mm;}
+.notice-print .ap-bism{margin-top:3mm;}
+.notice-print .ap-sname{font-size:28pt;}
+.notice-print .ap-sname-en{font-size:13.5pt;}
+.notice-print .notice-body{display:flex;flex-direction:column;flex:1;padding:0 0.7in;}
 @media print{
-  .notice-print{width:100%;min-height:271mm;max-height:271mm;overflow:hidden;box-sizing:border-box;padding:0;border:none;box-shadow:none;}
+  .notice-print-page{height:270mm;max-height:270mm;overflow:hidden;break-after:avoid;page-break-after:avoid;}
+  .notice-print{width:100%;min-height:270mm;max-height:270mm;overflow:hidden;box-sizing:border-box;padding:0;border:none;box-shadow:none;}
 }
 
 .adm-header{
@@ -954,13 +995,17 @@ tbody tr:last-child td{border-bottom:none;}
     z-index:1;pointer-events:none;
   }
   .print-watermark img{width:45%;max-width:320px;opacity:0.07;}
+  /* Footer = the 0.5in bottom page margin (every @page above uses 0.5in), credit text on the right.
+     The per-document credit lines are hidden in print so the credit appears only once, here. */
   .print-footer{
-    display:block;position:fixed;left:0;right:0;bottom:6mm;
-    text-align:center;padding-top:4px;border-top:1px dashed var(--line);
-    font-size:8px;color:var(--slate-soft);margin:0 14mm;
+    display:flex;align-items:center;justify-content:flex-end;position:fixed;left:0;right:0;
+    bottom:-0.5in;height:0.5in;box-sizing:border-box;margin:0;padding:0;border:none;
+    text-align:right;font-size:8px;line-height:1;color:#444;z-index:5;
   }
   body.no-print-watermark .print-watermark{display:none !important;}
-  body.no-print-footer .print-footer{display:none !important;}
+  body.no-print-credit .print-footer{display:none !important;}
+  body:has(.notice-print-page) .print-footer{bottom:-0.8in;padding-right:0.7in;} /* footer stays in the last 0.5in of the page */
+  .inv-credit,.inv-credit-rule,.adm-credit-outside,.msh-credit-outside,.acp-credit{display:none !important;}
 }
 
 /* ===== Protyon (Certificate) — plain A4 Landscape page, no border/frame, font-size 16,
@@ -1046,7 +1091,7 @@ tbody tr:last-child td{border-bottom:none;}
    The usable print area is made very slightly larger than the card itself (a small buffer, not an
    exact match) — when a box is sized EXACTLY to the printable area, sub-pixel rounding in the
    print engine can push it a hair over and silently spill an extra, near-blank page after it. */
-@page admit-card-page{size:A4;margin:0.5in;}
+@page admit-card-page{margin:0.5in;}
 .print-admit-card{page:admit-card-page;}
 .admit-card-grid{display:flex;flex-direction:column;gap:0.4in;justify-content:flex-start;}
 /* Admit Card prints on A4 portrait, in the TOP part of the sheet: the card is the full 210mm sheet
@@ -1670,12 +1715,14 @@ const PV_STEPS = [0.25, 0.35, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 // `preview` = print-preview mode: the modal becomes a full-screen "document viewer" (gray desk,
 // the page shown at real print layout, zoom toolbar with − / + / Fit / 100% and Ctrl+wheel).
 // Screen only — the print CSS still sees the same overlay > modal > body structure as before.
-function Modal({ title, onClose, children, footer, size, preview }) {
+function Modal({ title, onClose, children, footer, size, preview, escClose = true, paper }) {
+  const escRef = useRef(escClose); escRef.current = escClose;
   useEffect(() => {
     document.body.classList.add("modal-open");
     return () => document.body.classList.remove("modal-open");
   }, []);
-  const baseW = size === "xl" ? 1192 : size === "lg" ? 872 : 632; // same content width the doc had in the old popup
+  let baseW = size === "xl" ? 1192 : size === "lg" ? 872 : 632; // same content width the doc had in the old popup
+  if (preview && paper) baseW = Math.max(baseW, paper === "landscape" ? 1123 : 794);
   const bodyRef = useRef(null);
   const [userZoom, setUserZoom] = useState(null); // null = auto "fit width"
   const [autoZoom, setAutoZoom] = useState(1);
@@ -1712,7 +1759,7 @@ function Modal({ title, onClose, children, footer, size, preview }) {
       stepRef.current(e.deltaY < 0 ? 1 : -1);
     }
     function onKey(e) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && escRef.current) onClose();
       else if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "=")) { e.preventDefault(); stepRef.current(1); }
       else if ((e.ctrlKey || e.metaKey) && e.key === "-") { e.preventDefault(); stepRef.current(-1); }
     }
@@ -1740,7 +1787,9 @@ function Modal({ title, onClose, children, footer, size, preview }) {
         <div className={`modal-body ${preview ? "preview-body" : ""}`} ref={bodyRef}>
           {preview ? (
             <PreviewCtx.Provider value={true}>
-              <div className="preview-zoom" style={{ "--pv-w": baseW + "px", "--pv-zoom": zoom }}>{children}</div>
+              <div className="preview-zoom" style={{ "--pv-w": baseW + "px", "--pv-zoom": zoom }}>
+                {paper ? <div className={`pv-paper ${paper}`}>{children}<div className="pv-paper-foot">@PoweredBy: AM Shahed: 01605-721296</div></div> : children}
+              </div>
             </PreviewCtx.Provider>
           ) : children}
         </div>
@@ -1759,15 +1808,17 @@ function Modal({ title, onClose, children, footer, size, preview }) {
 // - ID Card and Seat Plan: no watermark, no footer at all (their own compact card design has no room for either).
 // - Admission Form, Fee Invoice, Admit Card: keep the watermark, but suppress the shared footer
 //   since these already print their own dedicated credit line — avoids showing it twice.
-function usePrintChrome({ hideWatermark = false, hideFooter = false } = {}) {
+// noCredit: documents that must carry no credit text at all (certificate, ID card, seat plan).
+// hideFooter is kept for compatibility — the 0.5in credit footer is now shown on every other print.
+function usePrintChrome({ hideWatermark = false, hideFooter = false, noCredit = false } = {}) {
   useEffect(() => {
     if (hideWatermark) document.body.classList.add("no-print-watermark");
-    if (hideFooter) document.body.classList.add("no-print-footer");
+    if (noCredit) document.body.classList.add("no-print-credit");
     return () => {
       document.body.classList.remove("no-print-watermark");
-      document.body.classList.remove("no-print-footer");
+      document.body.classList.remove("no-print-credit");
     };
-  }, [hideWatermark, hideFooter]);
+  }, [hideWatermark, hideFooter, noCredit]);
 }
 
 // Rendered once, globally: a faint institution-logo watermark and a small credit footer
@@ -1826,33 +1877,18 @@ function schoolContactText(config) {
 }
 
 function PrintDocHead({ config, headline, layout }) {
-  if (layout === "inline") {
-    return (
-      <div className="print-only" style={{ padding: "0 18px 10px", borderBottom: "2px solid var(--moss-deep)", marginBottom: 10 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
-          {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", flexShrink: 0 }} />}
-          <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
-            <AutoFitLine text={(config && config.schoolName) || "School Name"} maxPt={22} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
-            {config && config.schoolAddress && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 2 }}>{config.schoolAddress}</div>}
-            {schoolContactText(config) && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 2 }}>{schoolContactText(config)}</div>}
-          </div>
-        </div>
-        {headline && <div style={{ fontSize: 13, fontWeight: 600, marginTop: 8, textAlign: "center" }}>{headline}</div>}
-      </div>
-    );
-  }
   // Logo pinned to the far left (absolutely positioned) while the name/address/headline block
   // stays truly centered on the page — as opposed to "inline" above, where the name sits
   // left-aligned next to the logo instead of centered.
-  if (layout === "logo-left") {
+  if (true) { // every layout now uses: logo pinned left, name/address centred
     return (
-      <div className="print-only" style={{ padding: "0 18px 10px", borderBottom: "2px solid var(--moss-deep)", marginBottom: 10, position: "relative", textAlign: "center" }}>
+      <div className="print-only" style={{ padding: "0 0 10px", borderBottom: "2px solid var(--moss-deep)", marginBottom: 10, position: "relative", textAlign: "center" }}>
         {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
         <div style={{ padding: config && config.schoolLogo ? "0 82px" : 0, minHeight: config && config.schoolLogo ? 70 : 0 }}>
           <AutoFitLine text={(config && config.schoolName) || "School Name"} maxPt={22} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
+          {config && config.schoolAddress && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 1 }}>{config.schoolAddress}</div>}
+          {schoolContactText(config) && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 1 }}>{schoolContactText(config)}</div>}
         </div>
-        {config && config.schoolAddress && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 2 }}>{config.schoolAddress}</div>}
-        {schoolContactText(config) && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 2 }}>{schoolContactText(config)}</div>}
         {headline && <div style={{ fontSize: 13, fontWeight: 600, marginTop: 8 }}>{headline}</div>}
       </div>
     );
@@ -1871,11 +1907,11 @@ function PrintDocHead({ config, headline, layout }) {
 // Quick single-record printable slip (name/value fields) for a per-row "Print" icon action.
 function SingleRecordPrintModal({ title, config, fields, onClose }) {
   return (
-    <Modal preview title={title} onClose={onClose}
+    <Modal preview paper="portrait" title={title} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <div className="doc-preview">
-        <div style={{ textAlign: "center", borderBottom: "2px solid var(--moss-deep)", paddingBottom: 12, marginBottom: 14 }}>
-          {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", marginBottom: 6 }} />}
+        <div style={{ position: "relative", textAlign: "center", borderBottom: "2px solid var(--moss-deep)", padding: config && config.schoolLogo ? "0 82px 12px" : "0 0 12px", minHeight: config && config.schoolLogo ? 82 : 0, marginBottom: 14 }}>
+          {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
           <AutoFitLine text={(config && config.schoolName) || "School Name"} maxPt={18} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
           {config && config.schoolAddress && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{config.schoolAddress}</div>}
           {schoolContactText(config) && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{schoolContactText(config)}</div>}
@@ -2828,17 +2864,11 @@ function Dashboard({ data, config, lang }) {
 
   return (
     <div className="dash-wrap">
-      <div className={`dash-hero ${config.heroImageUrl ? "" : "no-image"}`}>
-        {config.heroImageUrl && <img className="dash-hero-img" src={config.heroImageUrl} alt="" />}
-        <div className="dash-hero-text">
-          {config.schoolLogo && <img className="dash-hero-logo" src={config.schoolLogo} alt="" />}
-          <div style={{ minWidth: 0 }}>
-            <div className="dash-hero-name">{config.schoolNameBn || config.schoolNameEn || config.schoolName || ""}</div>
-            {(config.schoolNameBn && config.schoolNameEn) && <div className="dash-hero-sub">{config.schoolNameEn}</div>}
-            {(config.schoolAddressBn || config.schoolAddress) && <div className="dash-hero-sub">{config.schoolAddressBn || config.schoolAddress}</div>}
-          </div>
+      {config.heroImageUrl && (
+        <div className="dash-hero">
+          <img className="dash-hero-img" src={config.heroImageUrl} alt="" />
         </div>
-      </div>
+      )}
       <div className="card card-flush" style={{ marginBottom: 20 }}>
         <h3 style={{ fontSize: 15, padding: "16px 18px 12px" }}>School Information</h3>
         <div className="table-wrap">
@@ -3229,7 +3259,7 @@ function StudentAgeModal({ students, promotions, config, onClose }) {
   const headline = `Student Age List — ${className || "All Classes"} — ${gender || "All Genders"} — ${age === "" ? "" : age + " Years"}`;
 
   return (
-    <Modal preview title="Student Age List" onClose={onClose} size="lg"
+    <Modal preview paper="portrait" title="Student Age List" onClose={onClose} size="lg"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn btn-primary" onClick={() => window.print()} disabled={age === "" || rows.length === 0}><Icon.print />Print</button>
@@ -4101,7 +4131,7 @@ function InvoiceListPrintModal({ invoices, students, config, onClose }) {
   function handlePrint() { window.print(); }
 
   return (
-    <Modal preview title="Print Invoice List" onClose={onClose} size="lg"
+    <Modal preview paper="landscape" title="Print Invoice List" onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button>{rows.length > 0 && <button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button>}</>}>
       <div className="tabs no-print" style={{ marginBottom: 16 }}>
         <button className={`tab ${mode === "class" ? "active" : ""}`} onClick={() => setMode("class")}>By Class</button>
@@ -4487,7 +4517,7 @@ function StudentInvoiceModal({ students, initialStudent, config, feeRules, invoi
   }
 
   return (
-    <Modal preview={showPrint} title="Fee Invoice" onClose={onClose} size="xl"
+    <Modal preview={showPrint} paper="landscape" title="Fee Invoice" onClose={onClose} size="xl"
       footer={selected && !showPrint ? (
         <>
           <button className="btn" onClick={() => { setSelected(null); setPayAmounts({}); setWaiverAmounts({}); }}>← Search Another Student</button>
@@ -4611,7 +4641,7 @@ function SavedInvoicePrintModal({ invoice, config, onClose }) {
   }
 
   return (
-    <Modal preview title={`Invoice — ${invoice.studentName}`} onClose={onClose} size="xl"
+    <Modal preview paper="landscape" title={`Invoice — ${invoice.studentName}`} onClose={onClose} size="xl"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn" disabled={!!busy} onClick={() => handleImage("download")}><Icon.download />{busy === "download" ? "Preparing…" : "Download Image"}</button>
@@ -4660,7 +4690,7 @@ function admAddrLine(s, prefix) {
 // One printed "label : ______" item. `f` = flex weight (width share), `w` = fixed width in mm.
 // Value that always stays on ONE line: if the text is wider than its box, the font shrinks
 // (down to a readable minimum) until it fits — so long addresses are never cut off or wrapped.
-function AdmFitVal({ children }) {
+function AdmFitVal({ children, cls = "av av-fit", style, min = 6 }) {
   const ref = useRef(null);
   const fit = useCallback(() => {
     const el = ref.current;
@@ -4668,7 +4698,7 @@ function AdmFitVal({ children }) {
     el.style.fontSize = "";
     let size = parseFloat(getComputedStyle(el).fontSize) || 11;
     let guard = 0;
-    while (el.scrollWidth > el.clientWidth + 0.5 && size > 6 && guard++ < 60) {
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > min && guard++ < 60) {
       size -= 0.25;
       el.style.fontSize = size + "px";
     }
@@ -4681,7 +4711,7 @@ function AdmFitVal({ children }) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
     return () => { window.removeEventListener("resize", again); window.removeEventListener("beforeprint", again); };
   }, [fit]);
-  return <span className="av av-fit" ref={ref}>{children}</span>;
+  return <span className={cls} style={style} ref={ref}>{children}</span>;
 }
 function AdmL({ label, value, f = 1, w, fit }) {
   return (
@@ -4699,6 +4729,9 @@ function AdmSec({ no, bn, en }) {
 }
 
 // Admission Form — laid out exactly like the school's PDF admission form (A4, 0.5in margins).
+// Screen-only A4 sheet around the form: shows the same 0.5in paper margins the printer adds.
+// In print it has no styling at all, so the printed output is unchanged.
+function AdmPaper({ children }) { return <div className="adm-paper">{children}<div className="adm-paper-foot">@PoweredBy: AM Shahed: 01605-721296</div></div>; }
 function AdmissionFormPrint({ student, config }) {
   const s = migrateAddressFields(student);
   const nameBnSchool = config.schoolNameBn || config.schoolName || "";
@@ -4824,7 +4857,7 @@ function AdmissionFormPrintModal({ student, config, onClose }) {
   return (
     <Modal preview title={`Admission Form — ${student.name || student.nameBn || ""}`} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
-      <FitPage><AdmissionFormPrint student={student} config={config} /></FitPage>
+      <FitPage><AdmPaper><AdmissionFormPrint student={student} config={config} /></AdmPaper></FitPage>
     </Modal>
   );
 }
@@ -4841,6 +4874,14 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
   const [form, setForm] = useState(migrateAddressFields(normalizeDates(student)));
   const [showPrint, setShowPrint] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Wide screens: the entry form is shown on an A4 sheet (zoomable). Phones keep the normal
+  // full-size form, since an A4 sheet shrunk to a phone would be too small to type into.
+  const [narrow, setNarrow] = useState(typeof window !== "undefined" && window.innerWidth < 700);
+  useEffect(() => {
+    const f = () => setNarrow(window.innerWidth < 700);
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
   usePrintChrome({ hideFooter: true, hideWatermark: true }); // the admission form carries its own watermark
   const set = (k) => (e) => setForm({ ...form, [k]: e && e.target ? e.target.value : e });
   // Radio-style group (stores the chosen text; click the selected one again to clear it).
@@ -4899,7 +4940,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
   }
 
   return (
-    <Modal preview={showPrint} title={student.id ? "Edit Student" : "New Admission"} onClose={onClose} size="lg"
+    <Modal preview={showPrint || !narrow} escClose={showPrint} title={student.id ? "Edit Student" : "New Admission"} onClose={onClose} size="lg"
       footer={showPrint ? (
         <>
           <button className="btn" onClick={() => setShowPrint(false)}>← Back to Form</button>
@@ -4912,8 +4953,9 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
         </>
       )}>
       {showPrint ? (
-        <FitPage><AdmissionFormPrint student={form} config={config} /></FitPage>
+        <FitPage><AdmPaper><AdmissionFormPrint student={form} config={config} /></AdmPaper></FitPage>
       ) : (
+      <div className={narrow ? "" : "adm-a4"}>
       <div className="adm-entry" data-no-i18n="1">
         {/* ---- Official form header (same look as the printed form) ---- */}
         <div className="adm-e-head">
@@ -5031,13 +5073,13 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="থাকলে বিস্তারিত"><input type="text" value={form.disabilityDetails || ""} onChange={set("disabilityDetails")} /></Field>
           </div>
           <div className="adm-sub mt">(গ) টিকাদান <span>(Vaccination Record)</span></div>
-          <div className="table-wrap">
+          <div className="table-wrap adm-vac-wrap">
             <table>
               <thead><tr><th>টিকার নাম</th><th>গ্রহণ করা হয়েছে</th><th>তারিখ</th></tr></thead>
               <tbody>
                 {VACCINES.map(([name, k]) => (
                   <tr key={k}>
-                    <td style={{ fontSize: 12.5 }}>{name}</td>
+                    <td style={{ fontSize: 12.5 }}><AdmFitVal cls="" min={7} style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden" }}>{name}</AdmFitVal></td>
                     <td>{radio("vac" + k, [["হ্যাঁ", "হ্যাঁ"], ["না", "না"]])}</td>
                     <td><input type="date" value={(form["vac" + k + "Date"] || "").slice(0, 10)} onChange={set("vac" + k + "Date")} style={{ padding: "6px 8px", border: "1px solid #aab4d4", borderRadius: 3, fontSize: 13 }} /></td>
                   </tr>
@@ -5077,18 +5119,18 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="ভর্তি তারিখ"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
             <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><input type="text" value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")} /></Field>
             <Field label="ফর্ম নং" hint="অটো"><input type="text" value={form.admissionFormNo || ""} readOnly className="mono" /></Field>
-            <Field label="সেকশন"><select value={form.section} onChange={set("section")}>{SECTIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
             <Field label="রোল নম্বর" hint={!form.id ? "ক্লাস অনুযায়ী অটো" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
             <Field label="অবস্থা"><select value={form.status} onChange={set("status")}><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option><option value="Graduated">উত্তীর্ণ</option></select></Field>
           </div>
         </div>
+      </div>
       </div>
       )}
     </Modal>
   );
 }
 
-function DocShell({ title, onClose, children, filename }) {
+function DocShell({ title, onClose, children, filename, paper }) {
   function handlePrint() { window.print(); }
   function handleDownloadPdf() {
     const node = document.getElementById("doc-capture-area");
@@ -5098,7 +5140,7 @@ function DocShell({ title, onClose, children, filename }) {
     window.print();
   }
   return (
-    <Modal preview title={title} onClose={onClose} size="lg"
+    <Modal preview paper={paper} title={title} onClose={onClose} size="lg"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button>
@@ -6223,7 +6265,7 @@ function TeacherInvoiceModal({ teachers, salaryInvoices, initialTeacher, config,
   }
 
   return (
-    <Modal preview={showPrint} title="Salary Invoice" onClose={onClose} size="xl"
+    <Modal preview={showPrint} paper="landscape" title="Salary Invoice" onClose={onClose} size="xl"
       footer={selected && !showPrint ? (
         <>
           <button className="btn" onClick={() => { setSelected(null); setPayAmounts({}); }}>← Search Another Teacher</button>
@@ -6317,7 +6359,7 @@ function SavedSalaryInvoicePrintModal({ invoice, config, onClose }) {
   }
 
   return (
-    <Modal preview title={`Salary Invoice — ${invoice.teacherName}`} onClose={onClose} size="xl"
+    <Modal preview paper="landscape" title={`Salary Invoice — ${invoice.teacherName}`} onClose={onClose} size="xl"
       footer={<>
         <button className="btn" onClick={onClose}>Close</button>
         <button className="btn" disabled={!!busy} onClick={() => handleImage("download")}><Icon.download />{busy === "download" ? "Preparing…" : "Download Image"}</button>
@@ -7326,22 +7368,71 @@ function NoticeModule({ data, config }) {
   );
 }
 
+// Bangla and English school names: the English line is scaled so it is exactly as wide as the Bangla line.
+function NoticeHeadNames({ bn, en }) {
+  const bnRef = useRef(null), enRef = useRef(null);
+  const fit = useCallback(() => {
+    const b = bnRef.current, e = enRef.current;
+    if (!b) return;
+    // 1) Bangla name: always ONE line — shrink the font only if it is wider than the space available
+    b.style.fontSize = "";
+    const box = b.closest(".ap-head-c");
+    const avail = box ? box.clientWidth : 0;
+    let bw = b.getBoundingClientRect().width;
+    if (avail > 0 && bw > avail) {
+      const bbase = parseFloat(getComputedStyle(b).fontSize) || 28;
+      b.style.fontSize = (bbase * avail / bw * 0.99) + "px";
+      bw = b.getBoundingClientRect().width;
+    }
+    // 2) English name: scaled to exactly the width of the Bangla line
+    if (!e) return;
+    e.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(e).fontSize) || 16;
+    const ew = e.getBoundingClientRect().width;
+    if (bw > 0 && ew > 0) e.style.fontSize = Math.min(base * bw / ew, base * 3) + "px";
+  }, []);
+  useLayoutEffect(fit);
+  useEffect(() => {
+    window.addEventListener("resize", fit);
+    window.addEventListener("beforeprint", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    return () => { window.removeEventListener("resize", fit); window.removeEventListener("beforeprint", fit); };
+  }, [fit]);
+  return (
+    <>
+      <div className="ap-sname"><span ref={bnRef} style={{ whiteSpace: "nowrap" }}>{bn}</span></div>
+      {en && <div className="ap-sname-en"><span ref={enRef} style={{ whiteSpace: "nowrap" }}>{en}</span></div>}
+    </>
+  );
+}
 function NoticeViewModal({ notice, config, onClose }) {
   const phone = (config.schoolPhones && config.schoolPhones.filter(Boolean)[0]) || "";
   return (
     <DocShell title={notice.title || "Notice"} onClose={onClose}>
       <div className="notice-print-page">
       <div className="doc-preview notice-print">
-        <PrintDocHead config={config} layout="logo-left" />
-        <div style={{ textAlign: "right", fontSize: 12, color: "var(--slate-soft)", marginBottom: 4 }}>Date: {fmtDate(notice.date)}</div>
+        <div className="ap-head" data-no-i18n="1">
+          <div className="ap-logo">{config.schoolLogo ? <img src={config.schoolLogo} alt="" /> : null}</div>
+          <div className="ap-head-c">
+            <div className="ap-bism">বিসমিল্লাহির রহমানির রহিম</div>
+            <NoticeHeadNames bn={config.schoolNameBn || config.schoolName || ""} en={config.schoolNameEn ? String(config.schoolNameEn).toUpperCase() : ""} />
+            {(config.schoolAddressBn || config.schoolAddress) && <div className="ap-saddr">{config.schoolAddressBn || config.schoolAddress}</div>}
+            {config.establishedYear && <div className="ap-est">স্থাপিত- {toBnDigits(config.establishedYear)} খ্রিঃ</div>}
+            {(phone || config.schoolEmail) && <div className="ap-mail">{[phone, config.schoolEmail].filter(Boolean).join(" || ")}</div>}
+          </div>
+          <div className="ap-photo" style={{ visibility: "hidden" }} />
+        </div>
+        <div className="notice-body">
+        <div style={{ textAlign: "right", fontSize: 12, color: "var(--slate-soft)", margin: "10px 0 4px" }}>Date: {fmtDate(notice.date)}</div>
         <h3 style={{ fontSize: 16, fontWeight: 700, textAlign: "center", margin: "6px 0 16px", textDecoration: "underline" }}>{notice.title}</h3>
         <div style={{ fontSize: 16, lineHeight: 1.8, whiteSpace: "pre-wrap", textAlign: "justify", minHeight: 120 }}>{notice.details}</div>
-        <div style={{ marginTop: 80, textAlign: "right" }}>
+        <div style={{ marginTop: "auto", paddingTop: 80, paddingBottom: 48, textAlign: "right" }}>
           <div style={{ display: "inline-block", textAlign: "center", borderTop: "1px solid var(--ink)", paddingTop: 6, minWidth: 200 }}>
             <div style={{ fontWeight: 700, fontSize: 13 }}>{notice.signatoryName || "—"}</div>
             <div style={{ fontSize: 12 }}>{notice.signatoryDesignation || "Head Teacher"}</div>
             {phone && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>Mobile: {phone}</div>}
           </div>
+        </div>
         </div>
       </div>
       </div>
@@ -7562,10 +7653,10 @@ function SubjectGroupFormModal({ record, onClose, onSave }) {
 function SubjectListDocModal({ group, config, onClose }) {
   const rows = group.rows || [];
   return (
-    <DocShell title={`${group.className} — ${group.year} Subject List`} onClose={onClose}>
+    <DocShell paper="portrait" title={`${group.className} — ${group.year} Subject List`} onClose={onClose}>
       <div className="doc-preview">
-        <div style={{ textAlign: "center", borderBottom: "2px solid var(--moss-deep)", paddingBottom: 12, marginBottom: 14 }}>
-          {config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", marginBottom: 6 }} />}
+        <div style={{ position: "relative", textAlign: "center", borderBottom: "2px solid var(--moss-deep)", padding: config.schoolLogo ? "0 82px 12px" : "0 0 12px", minHeight: config.schoolLogo ? 82 : 0, marginBottom: 14 }}>
+          {config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
           <AutoFitLine text={config.schoolName || "School Name"} maxPt={18} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
           {config.schoolAddress && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{config.schoolAddress}</div>}
           {schoolContactText(config) && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{schoolContactText(config)}</div>}
@@ -8698,8 +8789,8 @@ const I18N_PAIRS = [
   ["Add a subject to start building the class subject list.","শ্রেণির বিষয় তালিকা তৈরি শুরু করতে বিষয় যোগ করুন।"],["Load Marks Sheet","নম্বরপত্র লোড করুন"],["Load Attendance Sheet","উপস্থিতি শীট লোড করুন"],["Select a class to begin","শুরু করতে শ্রেণি নির্বাচন করুন"],
   ["Select a class to view the result","ফলাফল দেখতে শ্রেণি নির্বাচন করুন"],["Published Result","প্রকাশিত ফলাফল"],["Office Result","অফিস ফলাফল"],["Obtained","প্রাপ্ত"],["GPA","জিপিএ"],["Grade","গ্রেড"],["Rank","মেধাক্রম"],["Comment","মন্তব্য"],["Total Class","মোট শ্রেণি"],
   ["Number","নম্বর"],["Point","পয়েন্ট"],["Guardian's Comment","অভিভাবকের মন্তব্য"],["ACADEMIC MARKSHEET","একাডেমিক মার্কশীট"],["Subject Code","বিষয় কোড"],["Subject Name","বিষয়ের নাম"],["Class Subject List","শ্রেণির বিষয় তালিকা"],
-  ["Annual Examination","বার্ষিক পরীক্ষা"],["1st Model Examination","১ম মডেল পরীক্ষা"],["2nd Model Examination","২য় মডেল পরীক্ষা"],["3rd Model Examination","৩য় মডেল পরীক্ষা"],["1st Semester Examination","১ম সেমিস্টার পরীক্ষা"],
-  ["2nd Semester Examination","২য় সেমিস্টার পরীক্ষা"],["3rd Semester Examination","৩য় সেমিস্টার পরীক্ষা"],["Outstanding","অসাধারণ"],["Excellent","চমৎকার"],["Very Good","অতি উত্তম"],["Good","ভালো"],["Average","গড়"],["Needs Improvement","উন্নতি প্রয়োজন"],
+  ["Annual Examination","বার্ষিক পরীক্ষা"],["1st Model Examination","১ম মডেল পরীক্ষা"],["2nd Model Examination","২য় মডেল পরীক্ষা"],["3rd Model Examination","৩য় মডেল পরীক্ষা"],["1st Semester Examination","প্রথম প্রান্তিক মূল্যায়ন"],
+  ["2nd Semester Examination","দ্বিতীয় প্রান্তিক মূল্যায়ন"],["3rd Semester Examination","তৃতীয় প্রান্তিক মূল্যায়ন"],["Outstanding","অসাধারণ"],["Excellent","চমৎকার"],["Very Good","অতি উত্তম"],["Good","ভালো"],["Average","গড়"],["Needs Improvement","উন্নতি প্রয়োজন"],
   ["Obtained/Marks","প্রাপ্ত/নম্বর"],["total classes held","মোট অনুষ্ঠিত শ্রেণি"],["No students found in this class for this year","এই বছরে এই শ্রেণিে কোনো শিক্ষার্থী পাওয়া যায়নি"],
   ["No subjects set up for this class/year","এই শ্রেণি/বছরের জন্য কোনো বিষয় সেটআপ নেই"],["Add subjects first from Subject Setup.","প্রথমে বিষয় সেটআপ থেকে বিষয় যোগ করুন।"],
   ["Enter exam name first","প্রথমে পরীক্ষার নাম দিন"],
@@ -9105,7 +9196,7 @@ function AppFooter({ config }) {
         </div>
         <div className="app-footer-contact">
           {(phones.length > 0 || email) && <div className="afc-title">Contact Information</div>}
-          {phones.map(ph => <a key={ph} href={`tel:${ph}`}>☎ {ph}</a>)}
+          {phones.length > 0 && <div className="afc-phones">{phones.map(ph => <a key={ph} href={`tel:${ph}`}>☎ {ph}</a>)}</div>}
           {email && <a href={`mailto:${email}`}>✉ {email}</a>}
         </div>
       </div>
