@@ -102,12 +102,12 @@ input,select,textarea{font-family:inherit;}
 .menubar-brand-sub{font-size:10px;color:#a9c2b2;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px;}
 
 .menubar-desktop-name{
-  flex:1;min-width:0;text-align:center;padding:0 26px;
+  flex:1;min-width:0;text-align:center;padding:0 10px;
   display:flex;flex-direction:column;align-items:center;gap:4px;
 }
 .menubar-desktop-title{
-  font-family:'Fraunces',serif;font-size:23px;font-weight:700;
-  letter-spacing:0.02em;color:#fff;max-width:100%;
+  font-family:'Fraunces',serif;font-size:32px;font-weight:700;
+  letter-spacing:0.03em;color:#fff;max-width:100%;width:100%;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .menubar-desktop-address{font-size:14px;color:#dce8e0;opacity:0.9;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -7457,7 +7457,7 @@ function NoticeViewModal({ notice, config, onClose }) {
             <NoticeHeadNames bn={config.schoolNameBn || config.schoolName || ""} en={config.schoolNameEn ? String(config.schoolNameEn).toUpperCase() : ""} />
             {(config.schoolAddressBn || config.schoolAddress) && <div className="ap-saddr">{config.schoolAddressBn || config.schoolAddress}</div>}
             {config.establishedYear && <div className="ap-est">স্থাপিত- {toBnDigits(config.establishedYear)} খ্রিঃ</div>}
-            {(phone || config.schoolEmail) && <div className="ap-mail">{[phone, config.schoolEmail].filter(Boolean).join(" || ")}</div>}
+            {[config.instituteCode, phone, config.schoolEmail].some(Boolean) && <div className="ap-mail">{[config.instituteCode, phone, config.schoolEmail].filter(Boolean).join(" | ")}</div>}
           </div>
           <div className="ap-photo" style={{ visibility: "hidden" }} />
         </div>
@@ -9041,7 +9041,7 @@ function MenuBar({ active, subTab, setActive, config, store }) {
           <IconWrap name={mobileOpen ? "x" : "menu"} />
         </button>
         <div className="menubar-desktop-name">
-          <div className="menubar-desktop-title">{(config.schoolName || "Vidyalaya").toUpperCase()}</div>
+          <AdmFitVal cls="menubar-desktop-title" min={14}>{(config.schoolName || "Vidyalaya").toUpperCase()}</AdmFitVal>
           {config.schoolAddress && <div className="menubar-desktop-address">{config.schoolAddress}</div>}
           {schoolContactText(config) && (
             <div className="menubar-desktop-contact">
