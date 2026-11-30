@@ -507,6 +507,22 @@ tbody tr:last-child td{border-bottom:none;}
 
 .pv-paper-foot,.adm-paper-foot{display:none;} /* screen-only footer simulation (the real footer is .print-footer) */
 .pv-paper-foot,.adm-paper-foot{display:none;} /* screen-only footer simulation (the real footer is .print-footer) */
+/* ===== Dashboard notice ticker (marquee) ===== */
+.dash-ticker{display:flex;align-items:stretch;width:100vw;max-width:100vw;margin:-26px 0 0 calc(50% - 50vw);height:40px;background:var(--moss-deep);color:#fff;overflow:hidden;}
+.dash-ticker + .dash-hero{margin-top:0;}
+.dash-ticker + .card{margin-top:20px;}
+.dash-ticker-label{flex:0 0 auto;display:flex;align-items:center;padding:0 16px;background:#b8562f;font-weight:800;font-size:14px;letter-spacing:0.02em;position:relative;z-index:1;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:22px;}
+.dash-ticker-view{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;}
+.dash-ticker-track{display:flex;width:max-content;animation:dash-ticker-scroll 40s linear infinite;will-change:transform;}
+.dash-ticker:hover .dash-ticker-track{animation-play-state:paused;}
+.dash-ticker-set{display:flex;flex:0 0 auto;min-width:100vw;}
+.dash-ticker-item{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;padding:0 28px 0 0;font-size:14px;}
+.dash-ticker-item::before{content:"";width:6px;height:6px;border-radius:50%;background:#e8b04a;flex:0 0 6px;margin-left:20px;}
+.dash-ticker-item b{font-weight:700;}
+.dash-ticker-item em{font-style:normal;font-size:12px;opacity:0.8;background:rgba(255,255,255,0.14);border-radius:10px;padding:2px 9px;}
+@keyframes dash-ticker-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion:reduce){.dash-ticker-track{animation:none;}.dash-ticker-view{overflow-x:auto;}}
+@media print{.dash-ticker{display:none;}}
 /* ===== Dashboard hero ===== */
 .content{overflow-x:clip;}
 .dash-hero{position:relative;border-radius:0;overflow:hidden;width:100vw;max-width:100vw;margin:-26px 0 22px calc(50% - 50vw);min-height:200px;height:clamp(200px,30vw,460px);background:linear-gradient(135deg,var(--moss-deep),var(--moss));box-shadow:var(--shadow-md);}
@@ -2793,6 +2809,11 @@ function PieChart({ data, centerLabel, centerValue, footer }) {
 }
 
 function Dashboard({ data, config, lang }) {
+  // News ticker: every notice (newest first) — headline + date, one after another, looping.
+  const tickerNotices = (data.notices || []).filter(n => n && n.title).slice()
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 30);
+  const tickerChars = tickerNotices.reduce((a, n) => a + String(n.title).length + 14, 0);
+  const tickerSecs = Math.max(25, Math.round(tickerChars * 0.16));
   const students = data.students || [];
   const teachers = data.teachers || [];
   const promotions = data.promotions || [];
@@ -2864,6 +2885,24 @@ function Dashboard({ data, config, lang }) {
 
   return (
     <div className="dash-wrap">
+      {tickerNotices.length > 0 && (
+        <div className="dash-ticker" role="marquee" aria-label="Notices">
+          <div className="dash-ticker-label">নোটিশ</div>
+          <div className="dash-ticker-view">
+            <div className="dash-ticker-track" style={{ animationDuration: tickerSecs + "s" }}>
+              {[0, 1].map(k => (
+                <div className="dash-ticker-set" key={k} aria-hidden={k === 1 ? "true" : undefined}>
+                  {tickerNotices.map(n => (
+                    <span className="dash-ticker-item" key={n.id || n.title + n.date}>
+                      <b>{n.title}</b>{n.date ? <em>{fmtDate(n.date)}</em> : null}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {config.heroImageUrl && (
         <div className="dash-hero">
           <img className="dash-hero-img" src={config.heroImageUrl} alt="" />
