@@ -352,6 +352,14 @@ input,select,textarea{font-family:inherit;}
 
 /* ===== Table ===== */
 .table-wrap{overflow-x:auto;}
+.stu-all-table th,.stu-all-table td{white-space:nowrap;}
+.stu-all-table td.stu-wide{white-space:normal;min-width:220px;}
+@media print{
+  .stu-all-table{width:100%;font-size:8pt;}
+  .stu-all-table th,.stu-all-table td{white-space:normal;padding:4px 5px;vertical-align:top;}
+  .stu-all-table td.stu-wide{min-width:0;}
+}
+
 @media print{ .table-wrap{overflow:visible !important;} }
 .result-fit-table th, .result-fit-table td{white-space:normal;word-break:break-word;}
 @media print{
@@ -502,7 +510,17 @@ tbody tr:last-child td{border-bottom:none;}
   .adm-sec-body{padding:12px;}
   .adm-esec-pill{font-size:13px;padding-right:20px;}
   .adm-sub{flex-wrap:wrap;}
+  /* টিকাদান টেবিল: মোবাইলে ডানে-বামে স্ক্রল (১ম কলাম আর ঢাকা পড়বে না) */
+  .adm-entry .adm-vac-nav{display:flex;justify-content:flex-end;gap:8px;margin:0 0 6px;}
+  .adm-entry .adm-vac-btn{border:1px solid var(--navy);background:var(--navy-soft);color:var(--navy);font-size:12.5px;font-weight:700;border-radius:4px;padding:5px 12px;cursor:pointer;font-family:inherit;}
+  .adm-entry .adm-vac-btn:active{background:var(--navy);color:#fff;}
+  .adm-entry .adm-vac-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .adm-entry .adm-vac-wrap::-webkit-scrollbar{height:10px;}
+  .adm-entry .adm-vac-wrap::-webkit-scrollbar-thumb{background:var(--navy-line);border-radius:5px;}
+  .adm-entry .adm-vac-wrap table{width:auto;min-width:470px;}
+  .adm-entry .adm-vac-wrap th:nth-child(1),.adm-entry .adm-vac-wrap td:nth-child(1){width:auto;max-width:none;min-width:150px;overflow:visible;}
 }
+@media (min-width:641px){ .adm-entry .adm-vac-nav{display:none;} }
 @media print{ .adm-entry{display:none;} }
 
 .pv-paper-foot,.adm-paper-foot{display:none;} /* screen-only footer simulation (the real footer is .print-footer) */
@@ -2184,16 +2202,12 @@ function subjectPartsSum(row) {
   return sumBy(CONTINUOUS_PARTS, p => Number(row[p.key]) || 0) + (hasSummative(row) ? (Number(row.summative) || 0) : 0);
 }
 
-// Bangladesh-board-style letter-grade / grade-point scale — used for every subject, and for
-// the overall Final GPA on Result sheets and Marksheets.
+// প্রাথমিক বিদ্যালয়ের গ্রেড স্কেল — শুধু শতকরা নম্বরের ভিত্তিতে ৪টি স্তর। কোনো A+/A/B/F লেটার গ্রেড বা GPA নেই।
 const GRADE_SCALE = [
-  { min: 80, letter: "A+", point: 5.0 },
-  { min: 70, letter: "A", point: 4.0 },
-  { min: 60, letter: "A-", point: 3.5 },
-  { min: 50, letter: "B", point: 3.0 },
-  { min: 40, letter: "C", point: 2.0 },
-  { min: 33, letter: "D", point: 1.0 },
-  { min: 0, letter: "F", point: 0.0 },
+  { min: 80, label: "অতি উত্তম" },
+  { min: 60, label: "উত্তম" },
+  { min: 40, label: "সন্তোষজনক" },
+  { min: 0, label: "সহায়তা প্রয়োজন" },
 ];
 function gradeFromPercent(pct) {
   const p = Number(pct) || 0;
@@ -2203,12 +2217,6 @@ function gradeFromMarks(obtained, full) {
   const f = Number(full) || 100;
   const pct = f > 0 ? ((Number(obtained) || 0) / f) * 100 : 0;
   return gradeFromPercent(pct);
-}
-// Maps a computed GPA value back onto the nearest grade letter at or below it — needed for
-// the Final GPA, which can land between two scale steps once the optional-subject bonus is added.
-function gradeFromPoint(pt) {
-  const p = Number(pt) || 0;
-  return GRADE_SCALE.find(g => p >= g.point) || GRADE_SCALE[GRADE_SCALE.length - 1];
 }
 
 // A "Main Elective" subject has two mark boxes (MCQ + CQ, summing to its full marks); every
@@ -2267,36 +2275,33 @@ function computeStudentResult(marksRow, subjects, isModel, modelExamMarks) {
     const full = subjectFullMarks(s, isModel, modelExamMarks);
     return { subject: s, obtained, full, grade: gradeFromMarks(obtained, full), breakdown: subjectParts(s, marks[s.id], isModel) };
   });
-  // Every subject (মৌলিক বিষয় + সহ-পাঠ্যক্রমিক) counts toward GPA; an F in any subject fails the result.
-  const anyMainFail = subjectResults.some(r => r.grade.point === 0);
-  const mainGpa = subjectResults.length ? sumBy(subjectResults, r => r.grade.point) / subjectResults.length : 0;
-  const finalGpa = Math.round((anyMainFail ? 0 : Math.min(5, mainGpa)) * 100) / 100;
-  const finalGrade = anyMainFail ? "F" : gradeFromPoint(finalGpa).letter;
+  const totalObtained = sumBy(subjectResults, r => r.obtained);
+  const totalFull = sumBy(subjectResults, r => r.full);
+  // সামগ্রিক গ্রেড = মোট প্রাপ্ত নম্বরের শতকরা হার অনুযায়ী (GPA নেই, ফেল নেই)।
+  const percent = totalFull > 0 ? (totalObtained / totalFull) * 100 : 0;
+  const finalGrade = gradeFromPercent(percent).label;
 
   return {
     subjectResults,
-    mainGpa: Math.round(mainGpa * 100) / 100,
-    optGpa: 0,
-    finalGpa, finalGrade, isFail: anyMainFail,
-    totalObtained: sumBy(subjectResults, r => r.obtained),
-    totalFull: sumBy(subjectResults, r => r.full),
+    finalGrade, percent, isFail: false,
+    totalObtained, totalFull,
   };
 }
 
 // Ranks an array of { student, result, attendance? } objects. Passed students are ranked
-// first — by Final GPA (desc), then total obtained (desc), then classes attended (desc) —
+// by total obtained (desc), then classes attended (desc) —
 // and failed students are ranked afterwards, continuing the same numbering and using the
-// same tiebreak order among themselves. Ties (identical GPA/Obtained/Attendance) share a rank.
+// same tiebreak order among themselves. Ties (identical Obtained/Attendance) share a rank.
 function rankResults(list) {
   const attended = (r) => (r.attendance ? Number(r.attendance.attended) || 0 : 0);
-  const cmp = (a, b) => (b.result.finalGpa - a.result.finalGpa) || (b.result.totalObtained - a.result.totalObtained) || (attended(b) - attended(a));
+  const cmp = (a, b) => (b.result.totalObtained - a.result.totalObtained) || (attended(b) - attended(a));
 
   function assignRanks(arr, startRank) {
     const sorted = [...arr].sort(cmp);
     let rank = startRank, lastKey = null, shown = startRank - 1;
     return sorted.map((r) => {
       shown++;
-      const key = `${r.result.finalGpa}|${r.result.totalObtained}|${attended(r)}`;
+      const key = `${r.result.totalObtained}|${attended(r)}`;
       if (key !== lastKey) { rank = shown; lastKey = key; }
       return { ...r, rank };
     });
@@ -2311,16 +2316,13 @@ function rankResults(list) {
 }
 
 // Short, automatic remark for a student's result — based on Final Grade, so it always stays
-// consistent with the computed GPA without needing a teacher to type anything.
+// consistent with the computed grade without needing a teacher to type anything.
 function autoComment(result) {
-  if (result.isFail) return "Needs Improvement";
   switch (result.finalGrade) {
-    case "A+": return "Outstanding";
-    case "A": return "Excellent";
-    case "A-": return "Very Good";
-    case "B": return "Good";
-    case "C": return "Average";
-    case "D": return "Needs Improvement";
+    case "অতি উত্তম": return "Excellent";
+    case "উত্তম": return "Good";
+    case "সন্তোষজনক": return "Average";
+    case "সহায়তা প্রয়োজন": return "Needs Improvement";
     default: return "—";
   }
 }
@@ -3361,12 +3363,128 @@ function StudentAgeModal({ students, promotions, config, onClose }) {
   );
 }
 
+// "All Admission" table: one column for every field of the admission form. Each column has a
+// key so the Print List dialog can choose exactly which columns go to paper.
+const STU_GENDER_BN = { Male: "ছেলে", Female: "মেয়ে", Other: "অন্যান্য" };
+const stuV = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
+function stuAddrPlain(s, prefix) {
+  const m = migrateAddressFields(s);
+  return ADDRESS_FIELDS.map(f => m[addrKey(prefix, f)]).filter(Boolean).join(", ") || "—";
+}
+const STU_COLS = [
+  { key: "photo", label: "ছবি", render: ({ s }) => (
+    <div style={{ width: 34, height: 34, borderRadius: 7, overflow: "hidden", background: "var(--paper)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {s.photoUrl ? <img src={s.photoUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Icon.students width={14} height={14} style={{ opacity: 0.35 }} />}
+    </div>) },
+  { key: "studentId", label: "ভর্তি নম্বর (ID)", mono: true, render: ({ s }) => stuV(s.studentId) },
+  { key: "formNo", label: "ফর্ম নং", mono: true, render: ({ s }) => stuV(s.admissionFormNo) },
+  { key: "roll", label: "রোল", mono: true, render: ({ current }) => stuV(current.roll) },
+  { key: "className", label: "শ্রেণি", render: ({ current }) => stuV(current.className) },
+  { key: "section", label: "সেকশন", render: ({ current }) => stuV(current.section) },
+  { key: "subjectGroup", label: "বিষয় গ্রুপ", render: ({ current }) => stuV(current.subjectGroup) },
+  { key: "session", label: "শিক্ষাবর্ষ", render: ({ current }) => stuV(current.session) },
+  { key: "nameBn", label: "নাম (বাংলা)", render: ({ s }) => stuV(s.nameBn) },
+  { key: "name", label: "নাম (ইংরেজি)", render: ({ s }) => stuV(s.name) },
+  { key: "dob", label: "জন্ম তারিখ", render: ({ s }) => fmtDate(s.dob) },
+  { key: "age", label: "বয়স", render: ({ s }) => calcAge(s.dob, s.admissionDate) },
+  { key: "birthNo", label: "জন্ম নিবন্ধন নম্বর", render: ({ s }) => stuV(s.nidOrBirthNo) },
+  { key: "gender", label: "লিঙ্গ", render: ({ s }) => STU_GENDER_BN[s.gender] || stuV(s.gender) },
+  { key: "religion", label: "ধর্ম", render: ({ s }) => stuV(s.religion) },
+  { key: "nationality", label: "জাতীয়তা", render: ({ s }) => stuV(s.nationality) },
+  { key: "fatherName", label: "পিতার নাম (বাংলা)", render: ({ s }) => stuV(s.fatherName) },
+  { key: "fatherNameEn", label: "পিতার নাম (ইংরেজি)", render: ({ s }) => stuV(s.fatherNameEn) },
+  { key: "fatherNid", label: "পিতার এনআইডি", render: ({ s }) => stuV(s.fatherNid) },
+  { key: "fatherPhone", label: "পিতার মোবাইল", render: ({ s }) => stuV(s.fatherPhone) },
+  { key: "fatherOccupation", label: "পিতার পেশা", render: ({ s }) => stuV(s.fatherOccupation) },
+  { key: "motherName", label: "মাতার নাম (বাংলা)", render: ({ s }) => stuV(s.motherName) },
+  { key: "motherNameEn", label: "মাতার নাম (ইংরেজি)", render: ({ s }) => stuV(s.motherNameEn) },
+  { key: "motherNid", label: "মাতার এনআইডি", render: ({ s }) => stuV(s.motherNid) },
+  { key: "motherPhone", label: "মাতার মোবাইল", render: ({ s }) => stuV(s.motherPhone) },
+  { key: "motherOccupation", label: "মাতার পেশা", render: ({ s }) => stuV(s.motherOccupation) },
+  { key: "guardianName", label: "অভিভাবকের নাম", render: ({ s }) => stuV(s.guardianName) },
+  { key: "guardianPhone", label: "অভিভাবকের মোবাইল", render: ({ s }) => stuV(s.guardianPhone) },
+  { key: "siblings", label: "ভাইবোনের সংখ্যা", render: ({ s }) => stuV(s.siblings) },
+  { key: "presentAddr", label: "বর্তমান ঠিকানা", wide: true, render: ({ s }) => stuAddrPlain(s, "present") },
+  { key: "permanentAddr", label: "স্থায়ী ঠিকানা", wide: true, render: ({ s }) => stuAddrPlain(s, "permanent") },
+  { key: "previousInstitute", label: "পূর্ববর্তী বিদ্যালয়", render: ({ s }) => stuV(s.previousInstitute) },
+  { key: "previousClass", label: "পূর্ববর্তী শ্রেণি", render: ({ s }) => stuV(s.previousClass) },
+  { key: "previousResult", label: "পূর্ববর্তী ফলাফল", render: ({ s }) => stuV(s.previousResult) },
+  { key: "bloodGroup", label: "রক্তের গ্রুপ", render: ({ s }) => stuV(s.bloodGroup) },
+  { key: "heightCm", label: "উচ্চতা (সেমি)", render: ({ s }) => stuV(s.heightCm) },
+  { key: "weightKg", label: "ওজন (কেজি)", render: ({ s }) => stuV(s.weightKg) },
+  { key: "visionStatus", label: "দৃষ্টিশক্তি", render: ({ s }) => stuV(s.visionStatus) },
+  { key: "hearingStatus", label: "শ্রবণশক্তি", render: ({ s }) => stuV(s.hearingStatus) },
+  { key: "disability", label: "শারীরিক প্রতিবন্ধকতা", render: ({ s }) => stuV(s.disability) },
+  { key: "disabilityDetails", label: "প্রতিবন্ধকতার বিস্তারিত", render: ({ s }) => stuV(s.disabilityDetails) },
+  ...VACCINES.map(([name, k]) => ({
+    key: "vac" + k, label: "টিকা — " + name.split(" / ")[0],
+    render: ({ s }) => {
+      const st = s["vac" + k], d = s["vac" + k + "Date"];
+      if (!st && !d) return "—";
+      return [st, d ? fmtDate(d) : ""].filter(Boolean).join(" · ");
+    },
+  })),
+  { key: "thalassemia", label: "থ্যালাসেমিয়া", render: ({ s }) => stuV(s.thalassemia) },
+  { key: "chronicDisease", label: "দুরারোগ্য রোগ", render: ({ s }) => stuV(s.chronicDisease) },
+  { key: "chronicDetails", label: "দুরারোগ্য রোগের বিবরণ", render: ({ s }) => stuV(s.chronicDetails) },
+  { key: "allergy", label: "এলার্জি", render: ({ s }) => stuV(s.allergy) },
+  { key: "epilepsy", label: "মৃগী রোগ", render: ({ s }) => stuV(s.epilepsy) },
+  { key: "emergencyName", label: "জরুরি যোগাযোগ — নাম", render: ({ s }) => stuV(s.emergencyName) },
+  { key: "emergencyRelation", label: "জরুরি যোগাযোগ — সম্পর্ক", render: ({ s }) => stuV(s.emergencyRelation) },
+  { key: "emergencyPhone", label: "জরুরি যোগাযোগ — মোবাইল", render: ({ s }) => stuV(s.emergencyPhone) },
+  { key: "admissionDate", label: "ভর্তি তারিখ", render: ({ s }) => fmtDate(s.admissionDate) },
+  { key: "responsibleTeacher", label: "দায়িত্বপ্রাপ্ত শিক্ষক", render: ({ s }) => stuV(s.responsibleTeacher) },
+  { key: "due", label: "ফি বকেয়া", render: ({ due }) => due > 0 ? <span className="badge badge-red">৳{money(due)}</span> : <span className="badge badge-green">Paid</span> },
+  { key: "status", label: "অবস্থা", render: ({ activationInfo }) => <span className={`badge ${activationInfo.status === "Active" ? "badge-green" : "badge-slate"}`}>{activationInfo.status}</span> },
+];
+// The columns ticked by default when the Print List dialog opens (the old compact list).
+const STU_PRINT_DEFAULT = ["photo", "studentId", "roll", "name", "className", "section", "guardianPhone", "due", "status"];
+
 function StudentListTab({ students, allStudents, query, setQuery, classFilter, setClassFilter, onEdit, onDelete, onPrint, feeRules, invoices, promotions, classHistories, activations, config }) {
   const [ageOpen, setAgeOpen] = useState(false);
-  function handlePrint() { window.print(); }
+  const [printDlg, setPrintDlg] = useState(false);          // column-picker dialog open?
+  const [printSel, setPrintSel] = useState(STU_COLS.map(c => c.key)); // columns that go to paper (all until the user picks)
+  const [dlgSel, setDlgSel] = useState(STU_PRINT_DEFAULT);  // ticks inside the dialog
+  const [pendingPrint, setPendingPrint] = useState(false);
+
+  // The dialog is a modal, and a modal hides the page behind it while printing — so it is closed
+  // first, and window.print() runs only once the list is visible again with the chosen columns.
+  useEffect(() => {
+    if (!pendingPrint || printDlg) return;
+    const t = setTimeout(() => { window.print(); setPendingPrint(false); }, 150);
+    return () => clearTimeout(t);
+  }, [pendingPrint, printDlg]);
+
+  const allTicked = dlgSel.length === STU_COLS.length;
+  const toggleAll = () => setDlgSel(allTicked ? [] : STU_COLS.map(c => c.key));
+  const toggleOne = (k) => setDlgSel(sel => sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k]);
+  function confirmPrint() {
+    if (!dlgSel.length) return;
+    setPrintSel(dlgSel);
+    setPrintDlg(false);
+    setPendingPrint(true);
+  }
+  const noPrint = (k) => (printSel.includes(k) ? "" : "no-print");
+
   return (
     <div className="card card-flush">
       {ageOpen && <StudentAgeModal students={allStudents || students} promotions={promotions} config={config} onClose={() => setAgeOpen(false)} />}
+      {printDlg && (
+        <Modal title="তালিকা প্রিন্ট — কলাম বাছাই করুন" onClose={() => setPrintDlg(false)} size="lg"
+          footer={<><button className="btn" onClick={() => setPrintDlg(false)}>Close</button><button className="btn btn-primary" disabled={!dlgSel.length} onClick={confirmPrint}><Icon.print />Print</button></>}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, padding: "6px 0 10px", borderBottom: "1px solid var(--line)", marginBottom: 10, cursor: "pointer" }}>
+            <input type="checkbox" checked={allTicked} onChange={toggleAll} /> সকল
+            <span style={{ fontWeight: 400, color: "var(--slate-soft)", fontSize: 12.5 }}>({dlgSel.length}/{STU_COLS.length} কলাম নির্বাচিত)</span>
+          </label>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(210px,1fr))", gap: "8px 14px" }}>
+            {STU_COLS.map(c => (
+              <label key={c.key} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13.5 }}>
+                <input type="checkbox" checked={dlgSel.includes(c.key)} onChange={() => toggleOne(c.key)} /> {c.label}
+              </label>
+            ))}
+          </div>
+        </Modal>
+      )}
       <div className="no-print" style={{ padding: "16px 18px 0" }}>
         <div className="search-row">
           <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
@@ -3377,38 +3495,34 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
             {CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <button className="btn btn-sm" onClick={() => setAgeOpen(true)}>Age</button>
-          <button className="btn btn-sm" onClick={handlePrint}><Icon.print />Print List</button>
+          <button className="btn btn-sm" onClick={() => setPrintDlg(true)}><Icon.print />Print List</button>
         </div>
       </div>
       {students.length === 0 ? (
         <EmptyState title="No students found" sub="Try adjusting filters, or add a new admission." />
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap print-landscape">
           <PrintDocHead config={config} headline={`Student List${classFilter ? ` — ${classFilter}` : ""}`} />
-          <table>
+          <table className="stu-all-table">
             <thead>
-              <tr><th>Photo</th><th>Student ID</th><th>Roll</th><th>Name</th><th>Class</th><th>Section</th><th>Guardian Phone</th><th>Fee Due</th><th>Status</th><th className="no-print"></th></tr>
+              <tr>
+                {STU_COLS.map(c => <th key={c.key} className={noPrint(c.key)}>{c.label}</th>)}
+                <th className="no-print"></th>
+              </tr>
             </thead>
             <tbody>
               {students.map(s => {
-                const due = studentDueFromRules(s, feeRules, invoices, promotions, classHistories, activations);
-                const current = getCurrentStatus(s, promotions);
-                const activationInfo = getActivationStatus(s, activations);
+                const ctx = {
+                  s,
+                  due: studentDueFromRules(s, feeRules, invoices, promotions, classHistories, activations),
+                  current: getCurrentStatus(s, promotions),
+                  activationInfo: getActivationStatus(s, activations),
+                };
                 return (
                   <tr key={s.id}>
-                    <td>
-                      <div style={{ width: 34, height: 34, borderRadius: 7, overflow: "hidden", background: "var(--paper)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        {s.photoUrl ? <img src={s.photoUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Icon.students width={14} height={14} style={{ opacity: 0.35 }} />}
-                      </div>
-                    </td>
-                    <td className="mono">{s.studentId || "—"}</td>
-                    <td className="mono">{current.roll || "—"}</td>
-                    <td>{s.name}</td>
-                    <td>{current.className || "—"}</td>
-                    <td>{current.section || "—"}</td>
-                    <td>{s.guardianPhone || "—"}</td>
-                    <td>{due > 0 ? <span className="badge badge-red">৳{money(due)}</span> : <span className="badge badge-green">Paid</span>}</td>
-                    <td><span className={`badge ${activationInfo.status === "Active" ? "badge-green" : "badge-slate"}`}>{activationInfo.status}</span></td>
+                    {STU_COLS.map(c => (
+                      <td key={c.key} className={[c.mono ? "mono" : "", c.wide ? "stu-wide" : "", noPrint(c.key)].filter(Boolean).join(" ")}>{c.render(ctx)}</td>
+                    ))}
                     <td className="no-print">
                       <div style={{ display: "flex", gap: 6 }}>
                         <button className="btn btn-sm btn-icon" title="Edit" onClick={() => onEdit(s)}><Icon.edit /></button>
@@ -4722,9 +4836,10 @@ function admAge(dob, asOf) {
   if (months < 0) return { y: "", m: "" };
   return { y: toBnDigits(Math.floor(months / 12)), m: toBnDigits(months % 12) };
 }
-const ADM_ADDR_LABEL = { co: "C/O", village: "গ্রাম", union: "ইউনিয়ন", ward: "ওয়ার্ড", po: "ডাকঘর", upazila: "উপজেলা", district: "জেলা" };
+// গ্রাম / ডাকঘর / উপজেলা / জেলা — এই চারটির লেবেল ছাপা হবে না (শুধু মান ছাপা হবে); বাকিগুলোর লেবেল আগের মতোই থাকবে।
+const ADM_ADDR_LABEL = { co: "C/O", village: "", union: "ইউনিয়ন", ward: "ওয়ার্ড", po: "", upazila: "", district: "" };
 function admAddrLine(s, prefix) {
-  return ADDRESS_FIELDS.map(f => s[addrKey(prefix, f)] && `${ADM_ADDR_LABEL[f]}: ${s[addrKey(prefix, f)]}`).filter(Boolean).join(", ");
+  return ADDRESS_FIELDS.map(f => s[addrKey(prefix, f)] && (ADM_ADDR_LABEL[f] ? `${ADM_ADDR_LABEL[f]}: ${s[addrKey(prefix, f)]}` : s[addrKey(prefix, f)])).filter(Boolean).join(", ");
 }
 // One printed "label : ______" item. `f` = flex weight (width share), `w` = fixed width in mm.
 // Value that always stays on ONE line: if the text is wider than its box, the font shrinks
@@ -5112,6 +5227,10 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="থাকলে বিস্তারিত"><input type="text" value={form.disabilityDetails || ""} onChange={set("disabilityDetails")} /></Field>
           </div>
           <div className="adm-sub mt">(গ) টিকাদান <span>(Vaccination Record)</span></div>
+          <div className="adm-vac-nav" aria-hidden="false">
+            <button type="button" className="adm-vac-btn" aria-label="বামে" onClick={(e) => { const w = e.currentTarget.parentElement.nextElementSibling; if (w) w.scrollBy({ left: -180, behavior: "smooth" }); }}>◀ বামে</button>
+            <button type="button" className="adm-vac-btn" aria-label="ডানে" onClick={(e) => { const w = e.currentTarget.parentElement.nextElementSibling; if (w) w.scrollBy({ left: 180, behavior: "smooth" }); }}>ডানে ▶</button>
+          </div>
           <div className="table-wrap adm-vac-wrap">
             <table>
               <thead><tr><th>টিকার নাম</th><th>গ্রহণ করা হয়েছে</th><th>তারিখ</th></tr></thead>
@@ -8063,7 +8182,6 @@ function PublishedResultSheet({ results, className, examName, year, config }) {
             <tr>
               <th>Student ID</th><th>Name</th><th>Roll</th><th>Section</th>
               <th style={{ textAlign: "right" }}>Obtained</th>
-              <th style={{ textAlign: "right" }}>GPA</th>
               <th>Grade</th><th style={{ textAlign: "right" }}>Total Class</th><th style={{ textAlign: "right" }}>Attendance</th>
               <th style={{ textAlign: "right" }}>Rank</th><th>Comment</th>
             </tr>
@@ -8076,8 +8194,7 @@ function PublishedResultSheet({ results, className, examName, year, config }) {
                 <td>{r.student.roll}</td>
                 <td>{r.student.section}</td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.result.totalObtained}</td>
-                <td className="mono" style={{ textAlign: "right", fontWeight: 700 }}>{r.result.finalGpa.toFixed(2)}</td>
-                <td><span className={`badge ${r.result.finalGrade === "F" ? "badge-red" : "badge-green"}`}>{r.result.finalGrade}</span></td>
+                <td><span className={`badge ${r.result.finalGrade === GRADE_SCALE[GRADE_SCALE.length - 1].label ? "badge-gold" : "badge-green"}`}>{r.result.finalGrade}</span></td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.attendance ? r.attendance.totalClass || "—" : "—"}</td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.attendance ? r.attendance.attended || "—" : "—"}</td>
                 <td style={{ textAlign: "right" }}>{r.rank}</td>
@@ -8106,7 +8223,6 @@ function OfficeCopyResultSheet({ results, subjects, className, examName, year, c
               <th rowSpan={rs}>Student ID</th><th rowSpan={rs}>Name</th><th rowSpan={rs}>Roll</th><th rowSpan={rs}>Section</th>
               {subjects.map(s => <th key={s.id} colSpan={colsOf(s)} style={{ textAlign: "center" }}>{s.name}</th>)}
               <th rowSpan={rs} style={{ textAlign: "right" }}>Obtained</th>
-              <th rowSpan={rs} style={{ textAlign: "right" }}>GPA</th>
               <th rowSpan={rs}>Grade</th><th rowSpan={rs} style={{ textAlign: "right" }}>Total Class</th><th rowSpan={rs} style={{ textAlign: "right" }}>Attendance</th>
               <th rowSpan={rs} style={{ textAlign: "right" }}>Rank</th><th rowSpan={rs}>Comment</th>
             </tr>
@@ -8137,8 +8253,7 @@ function OfficeCopyResultSheet({ results, subjects, className, examName, year, c
                   </React.Fragment>
                 ))}
                 <td className="mono" style={{ textAlign: "right" }}>{r.result.totalObtained}</td>
-                <td className="mono" style={{ textAlign: "right", fontWeight: 700 }}>{r.result.finalGpa.toFixed(2)}</td>
-                <td><span className={`badge ${r.result.finalGrade === "F" ? "badge-red" : "badge-green"}`}>{r.result.finalGrade}</span></td>
+                <td><span className={`badge ${r.result.finalGrade === GRADE_SCALE[GRADE_SCALE.length - 1].label ? "badge-gold" : "badge-green"}`}>{r.result.finalGrade}</span></td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.attendance ? r.attendance.totalClass || "—" : "—"}</td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.attendance ? r.attendance.attended || "—" : "—"}</td>
                 <td style={{ textAlign: "right" }}>{r.rank}</td>
@@ -8238,10 +8353,10 @@ function MarksheetTab({ data, config }) {
 function MarksheetDoc({ student, result, attendance, rank, className, examName, year, config }) {
   const phones = (config.schoolPhones || []).filter(Boolean);
   const today = new Date().toISOString().slice(0, 10);
-  // Turns the shared GRADE_SCALE (min% + letter + point) into display ranges, e.g. "80-100".
+  // Turns the shared GRADE_SCALE (min% + label) into display ranges, e.g. "80 - 100".
   const gradeRanges = GRADE_SCALE.map((g, i) => ({
-    range: i === 0 ? `${g.min}-100` : `${g.min}-${GRADE_SCALE[i - 1].min - 1}`,
-    letter: g.letter, point: g.point.toFixed(2),
+    range: i === 0 ? `${g.min} - 100` : `${g.min} - ${GRADE_SCALE[i - 1].min - 1}`,
+    label: g.label,
   }));
 
   // Student info renders two fields per row. Built as explicit rows (rather than one flat list
@@ -8252,13 +8367,12 @@ function MarksheetDoc({ student, result, attendance, rank, className, examName, 
     [["Name", student.name], ["Class", className]],
     [["Section", student.section], ["Session", student.session || year]],
     [["Obtained", `${result.totalObtained} / ${result.totalFull}`], ["Total Class", attendance ? (attendance.totalClass || "—") : "—"]],
-    [["GPA", <strong>{result.finalGpa.toFixed(2)}</strong>], ["Attend", attendance ? (attendance.attended || "—") : "—"]],
-    rank !== undefined ? [["Rank", rank]] : null,
-    [["Grade", <strong>{result.finalGrade}</strong>], ["Comment", autoComment(result)]],
+    [["Grade", <strong>{result.finalGrade}</strong>], ["Attend", attendance ? (attendance.attended || "—") : "—"]],
+    rank !== undefined ? [["Rank", rank], ["Comment", autoComment(result)]] : [["Comment", autoComment(result)]],
   ].filter(Boolean);
 
   const isModelSheet = isModelExam(examName);
-  const colCount = isModelSheet ? 5 : 9; // ক্রম, বিষয়, [৪ ধারাবাহিক + সামষ্টিক], মোট, জিপিএ, গ্রেড
+  const colCount = isModelSheet ? 4 : 8; // ক্রম, বিষয়, [৪ ধারাবাহিক + সামষ্টিক], মোট, গ্রেড
   const mainSubjects = result.subjectResults.filter(sr => sr.subject.category !== SUBJECT_CATEGORIES[1]);
   const optSubjects = result.subjectResults.filter(sr => sr.subject.category === SUBJECT_CATEGORIES[1]);
   const partCell = (p) => <td key={p.key} className="mono" style={{ textAlign: "center" }}>{p.obtained}/{p.full}</td>;
@@ -8269,8 +8383,7 @@ function MarksheetDoc({ student, result, attendance, rank, className, examName, 
       {!isModelSheet && (sr.breakdown ? sr.breakdown.parts.map(partCell) : null)}
       {!isModelSheet && (sr.breakdown && sr.breakdown.summative ? partCell(sr.breakdown.summative) : <td style={{ textAlign: "center" }}>—</td>)}
       <td className="mono" style={{ textAlign: "center", fontWeight: 600 }}>{sr.obtained}</td>
-      <td className="mono" style={{ textAlign: "center" }}>{sr.grade.point.toFixed(2)}</td>
-      <td style={{ textAlign: "center" }}>{sr.grade.letter}</td>
+      <td style={{ textAlign: "center" }}>{sr.grade.label}</td>
     </tr>
   );
 
@@ -8310,13 +8423,12 @@ function MarksheetDoc({ student, result, attendance, rank, className, examName, 
         </div>
         <div className="msh-grading">
           <table className="msh-bordered-table">
-            <thead><tr><th style={{ textAlign: "center" }}>Number</th><th style={{ textAlign: "center" }}>Grade</th><th style={{ textAlign: "center" }}>Point</th></tr></thead>
+            <thead><tr><th style={{ textAlign: "center" }}>Number</th><th style={{ textAlign: "center" }}>Grade</th></tr></thead>
             <tbody>
               {gradeRanges.map(g => (
-                <tr key={g.letter}>
+                <tr key={g.label}>
                   <td className="mono" style={{ textAlign: "center" }}>{g.range}</td>
-                  <td style={{ textAlign: "center" }}>{g.letter}</td>
-                  <td className="mono" style={{ textAlign: "center" }}>{g.point}</td>
+                  <td style={{ textAlign: "center" }}>{g.label}</td>
                 </tr>
               ))}
             </tbody>
@@ -8332,7 +8444,6 @@ function MarksheetDoc({ student, result, attendance, rank, className, examName, 
             {!isModelSheet && <th colSpan={4} style={{ textAlign: "center" }}>ধারাবাহিক মূল্যায়ণ</th>}
             {!isModelSheet && <th rowSpan={2} style={{ textAlign: "center", lineHeight: 1.2 }}>সামষ্টিক<br />মূল্যায়ণ</th>}
             <th rowSpan={isModelSheet ? 1 : 2} style={{ textAlign: "center", lineHeight: 1.2 }}>মোট প্রাপ্ত<br />নম্বর</th>
-            <th rowSpan={isModelSheet ? 1 : 2} style={{ textAlign: "center" }}>জিপিএ</th>
             <th rowSpan={isModelSheet ? 1 : 2} style={{ textAlign: "center" }}>গ্রেড</th>
           </tr>
           {!isModelSheet && (
@@ -8826,7 +8937,7 @@ const I18N_PAIRS = [
   // ---- Result module
   ["Subject Quantity","বিষয়ের সংখ্যা"],["Model Marks","মডেল নম্বর"],["Model Exam Full Marks","মডেল পরীক্ষার পূর্ণমান"],["Subject Names","বিষয়ের নাম সমূহ"],["New Subject","নতুন বিষয়"],["No subjects yet","এখনো কোনো বিষয় নেই"],
   ["Add a subject to start building the class subject list.","শ্রেণির বিষয় তালিকা তৈরি শুরু করতে বিষয় যোগ করুন।"],["Load Marks Sheet","নম্বরপত্র লোড করুন"],["Load Attendance Sheet","উপস্থিতি শীট লোড করুন"],["Select a class to begin","শুরু করতে শ্রেণি নির্বাচন করুন"],
-  ["Select a class to view the result","ফলাফল দেখতে শ্রেণি নির্বাচন করুন"],["Published Result","প্রকাশিত ফলাফল"],["Office Result","অফিস ফলাফল"],["Obtained","প্রাপ্ত"],["GPA","জিপিএ"],["Grade","গ্রেড"],["Rank","মেধাক্রম"],["Comment","মন্তব্য"],["Total Class","মোট শ্রেণি"],
+  ["Select a class to view the result","ফলাফল দেখতে শ্রেণি নির্বাচন করুন"],["Published Result","প্রকাশিত ফলাফল"],["Office Result","অফিস ফলাফল"],["Obtained","প্রাপ্ত"],["Grade","গ্রেড"],["Rank","মেধাক্রম"],["Comment","মন্তব্য"],["Total Class","মোট শ্রেণি"],
   ["Number","নম্বর"],["Point","পয়েন্ট"],["Guardian's Comment","অভিভাবকের মন্তব্য"],["ACADEMIC MARKSHEET","একাডেমিক মার্কশীট"],["Subject Code","বিষয় কোড"],["Subject Name","বিষয়ের নাম"],["Class Subject List","শ্রেণির বিষয় তালিকা"],
   ["Annual Examination","বার্ষিক পরীক্ষা"],["1st Model Examination","১ম মডেল পরীক্ষা"],["2nd Model Examination","২য় মডেল পরীক্ষা"],["3rd Model Examination","৩য় মডেল পরীক্ষা"],["1st Semester Examination","প্রথম প্রান্তিক মূল্যায়ন"],
   ["2nd Semester Examination","দ্বিতীয় প্রান্তিক মূল্যায়ন"],["3rd Semester Examination","তৃতীয় প্রান্তিক মূল্যায়ন"],["Outstanding","অসাধারণ"],["Excellent","চমৎকার"],["Very Good","অতি উত্তম"],["Good","ভালো"],["Average","গড়"],["Needs Improvement","উন্নতি প্রয়োজন"],
@@ -8841,7 +8952,7 @@ const I18N_BN_TO_EN = [
   ["প্রাক প্রাথমিক","Pre-Primary"],["প্রথম শ্রেণি","Class One"],["দ্বিতীয় শ্রেণি","Class Two"],["তৃতীয় শ্রেণি","Class Three"],["চতুর্থ শ্রেণি","Class Four"],["পঞ্চম শ্রেণি","Class Five"],
   ["মৌলিক বিষয়","Core Subjects"],["সহ-পাঠ্যক্রমিক","Co-curricular"],["ধারাবাহিক মূল্যায়ণ","Continuous Assessment"],["সামষ্টিক মূল্যায়ণ","Summative Assessment"],
   ["সামষ্টিক","Summative"],["মূল্যায়ণ","Assessment"],["পাঠ্যপুস্তক","Textbook"],["কাজ","Work"],["শ্রেণি","Class"],["সক্রিয়তা","Activity"],["ভাষা","Language"],["দক্ষতা","Skill"],["ক্লাস","Class"],["টেস্ট","Test"],
-  ["ক্রম","Sl"],["বিষয় কোড","Subject Code"],["বিষয়","Subject"],["মোট প্রাপ্ত","Total Obtained"],["নম্বর","Marks"],["জিপিএ","GPA"],["গ্রেড","Grade"],["মোট","Total"],["কোড","Code"],["বিষয়ের নাম","Subject Name"],["মান","Full Marks"],
+  ["ক্রম","Sl"],["বিষয় কোড","Subject Code"],["বিষয়","Subject"],["মোট প্রাপ্ত","Total Obtained"],["নম্বর","Marks"],["গ্রেড","Grade"],["মোট","Total"],["কোড","Code"],["বিষয়ের নাম","Subject Name"],["মান","Full Marks"],
   ["ক্যাটাগরি","Category"],["বিষয় কোড","Subject Code"],["কোড","Code"],
 ];
 const I18N_CLASS_PAIRS = [ // data values shown in the dropdowns
