@@ -96,7 +96,7 @@ input,select,textarea{font-family:inherit;}
   flex-shrink:0;
 }
 .menubar-brand-logo{
-  width:32px;height:32px;border-radius:9px;object-fit:cover;flex-shrink:0;background:#fff;
+  width:32px;height:32px;border-radius:9px;object-fit:cover;flex-shrink:0;background:transparent;
 }
 .menubar-brand-text{font-family:'Fraunces',serif;font-size:16px;font-weight:600;line-height:1.1;}
 .menubar-brand-sub{font-size:10px;color:#a9c2b2;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px;}
@@ -114,7 +114,7 @@ input,select,textarea{font-family:inherit;}
 .menubar-desktop-contact{font-size:14px;color:#dce8e0;opacity:0.9;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .menubar-desktop-logo{
   width:70px;height:70px;border-radius:10px;overflow:hidden;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;background:#fff;
+  display:flex;align-items:center;justify-content:center;background:transparent;
 }
 .menubar-desktop-logo img{width:100%;height:100%;object-fit:contain;}
 .menubar-desktop-logo .menubar-brand-mark{width:70px;height:70px;border-radius:10px;font-size:30px;}
@@ -353,8 +353,12 @@ input,select,textarea{font-family:inherit;}
 /* ===== Table ===== */
 .table-wrap{overflow-x:auto;}
 .stu-all-table th,.stu-all-table td{white-space:nowrap;}
+.stu-all-table .stu-pc{display:none;}
 .stu-all-table td.stu-wide{white-space:normal;min-width:220px;}
 @media print{
+  .stu-all-table .stu-pc{display:table-cell;}
+  .section-actions{display:none !important;}
+  .stu-list-card{margin:0 !important;padding:0 !important;border:0 !important;box-shadow:none !important;}
   .stu-all-table{width:100%;font-size:8pt;}
   .stu-all-table th,.stu-all-table td{white-space:normal;padding:4px 5px;vertical-align:top;}
   .stu-all-table td.stu-wide{min-width:0;}
@@ -823,7 +827,7 @@ tbody tr:last-child td{border-bottom:none;}
   display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(255,255,255,0.08);
 }
 .adm-header-logo img,.adm-header-photo img{width:100%;height:100%;object-fit:cover;}
-.adm-header-logo{width:70px;height:70px;}
+.adm-header-logo{width:70px;height:70px;background:none;border:none;}
 .adm-header-logo img{object-fit:contain;}
 .adm-header-center{flex:1;min-width:0;text-align:center;}
 .adm-school-name{
@@ -998,7 +1002,7 @@ tbody tr:last-child td{border-bottom:none;}
   display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--paper);
 }
 .inv-header-logo img,.inv-header-photo img{width:100%;height:100%;object-fit:cover;}
-.inv-header-logo{width:70px;height:70px;}
+.inv-header-logo{width:70px;height:70px;background:none;border:none;}
 .inv-header-logo img{object-fit:contain;}
 .inv-header-center{flex:1;min-width:0;text-align:center;}
 .inv-school-name{font-family:'Fraunces',serif;font-size:16px;font-weight:800;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1151,7 +1155,7 @@ tbody tr:last-child td{border-bottom:none;}
 .acp-header{display:flex;align-items:flex-start;gap:4mm;padding-bottom:2mm;margin-bottom:0;}
 .acp-logo,.acp-photo{width:20mm;height:24mm;flex-shrink:0;border:1px solid var(--line);border-radius:1mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--paper);}
 .acp-logo img,.acp-photo img{width:100%;height:100%;object-fit:cover;}
-.acp-logo{width:70px;height:70px;}
+.acp-logo{width:70px;height:70px;background:none;border:none;}
 .acp-logo img{object-fit:contain;}
 .acp-center{flex:1;min-width:0;text-align:center;}
 .acp-school-name{font-family:'Fraunces',serif;font-size:17pt;font-weight:700;}
@@ -1917,8 +1921,8 @@ function PrintDocHead({ config, headline, layout }) {
   if (true) { // every layout now uses: logo pinned left, name/address centred
     return (
       <div className="print-only" style={{ padding: "0 0 10px", borderBottom: "2px solid var(--moss-deep)", marginBottom: 10, position: "relative", textAlign: "center" }}>
-        {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
-        <div style={{ padding: config && config.schoolLogo ? "0 82px" : 0, minHeight: config && config.schoolLogo ? 70 : 0 }}>
+        {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 10, top: 0 }} />}
+        <div style={{ padding: config && config.schoolLogo ? "0 92px" : 0, minHeight: config && config.schoolLogo ? 70 : 0 }}>
           <AutoFitLine text={(config && config.schoolName) || "School Name"} maxPt={22} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
           {config && config.schoolAddress && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 1 }}>{config.schoolAddress}</div>}
           {schoolContactText(config) && <div style={{ fontSize: 12, color: "var(--slate-soft)", marginTop: 1 }}>{schoolContactText(config)}</div>}
@@ -1945,7 +1949,7 @@ function SingleRecordPrintModal({ title, config, fields, onClose }) {
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print</button></>}>
       <div className="doc-preview">
         <div style={{ position: "relative", textAlign: "center", borderBottom: "2px solid var(--moss-deep)", padding: config && config.schoolLogo ? "0 82px 12px" : "0 0 12px", minHeight: config && config.schoolLogo ? 82 : 0, marginBottom: 14 }}>
-          {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
+          {config && config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 10, top: 0 }} />}
           <AutoFitLine text={(config && config.schoolName) || "School Name"} maxPt={18} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
           {config && config.schoolAddress && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{config.schoolAddress}</div>}
           {schoolContactText(config) && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{schoolContactText(config)}</div>}
@@ -3137,7 +3141,7 @@ const STUDENTS_SUBTABS = [
   { key: "deleted", label: "Delete Students" },
 ];
 
-function StudentsModule({ data, save, remove, config, initialTab }) {
+function StudentsModule({ data, save, remove, config, initialTab, lang }) {
   const [tab, setTab] = useState(initialTab || "list");
   const [editing, setEditing] = useState(null);
   const [query, setQuery] = useState("");
@@ -3228,7 +3232,6 @@ function StudentsModule({ data, save, remove, config, initialTab }) {
   return (
     <div>
       <div className="section-actions">
-        {tab === "list" && <button className="btn btn-primary no-print" onClick={openNew}><Icon.plus />New Admission</button>}
         {tab === "promotion" && <button className="btn btn-primary no-print" onClick={() => setPromotionFormOpen(true)}><Icon.plus />Promotion</button>}
       </div>
 
@@ -3236,7 +3239,7 @@ function StudentsModule({ data, save, remove, config, initialTab }) {
 
       {tab === "list" && (
         <StudentListTab students={filtered} allStudents={students} query={query} setQuery={setQuery} classFilter={classFilter} setClassFilter={setClassFilter}
-          onEdit={openEdit} onDelete={handleDeleteStudent} onPrint={(s) => setPrintStudent(s)} feeRules={feeRules} invoices={invoices}
+          onEdit={openEdit} onDelete={handleDeleteStudent} onPrint={(s) => setPrintStudent(s)} onNew={openNew} lang={lang} feeRules={feeRules} invoices={invoices}
           promotions={promotions} classHistories={classHistories} activations={activations} config={config} />
       )}
       {tab === "promotion" && (
@@ -3371,7 +3374,7 @@ function stuAddrPlain(s, prefix) {
   const m = migrateAddressFields(s);
   return ADDRESS_FIELDS.map(f => m[addrKey(prefix, f)]).filter(Boolean).join(", ") || "—";
 }
-const STU_COLS = [
+const STU_COLS_DEF = [
   { key: "photo", label: "ছবি", render: ({ s }) => (
     <div style={{ width: 34, height: 34, borderRadius: 7, overflow: "hidden", background: "var(--paper)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center" }}>
       {s.photoUrl ? <img src={s.photoUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Icon.students width={14} height={14} style={{ opacity: 0.35 }} />}
@@ -3379,19 +3382,20 @@ const STU_COLS = [
   { key: "studentId", label: "ভর্তি নম্বর (ID)", mono: true, render: ({ s }) => stuV(s.studentId) },
   { key: "formNo", label: "ফর্ম নং", mono: true, render: ({ s }) => stuV(s.admissionFormNo) },
   { key: "roll", label: "রোল", mono: true, render: ({ current }) => stuV(current.roll) },
-  { key: "className", label: "শ্রেণি", render: ({ current }) => stuV(current.className) },
-  { key: "section", label: "সেকশন", render: ({ current }) => stuV(current.section) },
-  { key: "subjectGroup", label: "বিষয় গ্রুপ", render: ({ current }) => stuV(current.subjectGroup) },
+  { key: "className", label: "শ্রেণি", render: ({ s }) => stuV(s.className) },
+  { key: "currentClass", label: "বর্তমান শ্রেণি", render: ({ current }) => stuV(current.className) },
   { key: "session", label: "শিক্ষাবর্ষ", render: ({ current }) => stuV(current.session) },
+  { key: "name", label: "নাম", render: ({ s, lang }) => lang === "en" ? stuV(s.name || s.nameBn) : stuV(s.nameBn || s.name) },
   { key: "nameBn", label: "নাম (বাংলা)", render: ({ s }) => stuV(s.nameBn) },
-  { key: "name", label: "নাম (ইংরেজি)", render: ({ s }) => stuV(s.name) },
+  { key: "nameEn", label: "নাম (ইংরেজি)", render: ({ s }) => stuV(s.name) },
   { key: "dob", label: "জন্ম তারিখ", render: ({ s }) => fmtDate(s.dob) },
   { key: "age", label: "বয়স", render: ({ s }) => calcAge(s.dob, s.admissionDate) },
   { key: "birthNo", label: "জন্ম নিবন্ধন নম্বর", render: ({ s }) => stuV(s.nidOrBirthNo) },
-  { key: "gender", label: "লিঙ্গ", render: ({ s }) => STU_GENDER_BN[s.gender] || stuV(s.gender) },
+  { key: "gender", label: "লিঙ্গ", render: ({ s, lang }) => lang === "en" ? stuV(s.gender) : (STU_GENDER_BN[s.gender] || stuV(s.gender)) },
   { key: "religion", label: "ধর্ম", render: ({ s }) => stuV(s.religion) },
   { key: "nationality", label: "জাতীয়তা", render: ({ s }) => stuV(s.nationality) },
-  { key: "fatherName", label: "পিতার নাম (বাংলা)", render: ({ s }) => stuV(s.fatherName) },
+  { key: "fatherName", label: "পিতার নাম", render: ({ s, lang }) => lang === "en" ? stuV(s.fatherNameEn || s.fatherName) : stuV(s.fatherName || s.fatherNameEn) },
+  { key: "fatherNameBn", label: "পিতার নাম (বাংলা)", render: ({ s }) => stuV(s.fatherName) },
   { key: "fatherNameEn", label: "পিতার নাম (ইংরেজি)", render: ({ s }) => stuV(s.fatherNameEn) },
   { key: "fatherNid", label: "পিতার এনআইডি", render: ({ s }) => stuV(s.fatherNid) },
   { key: "fatherPhone", label: "পিতার মোবাইল", render: ({ s }) => stuV(s.fatherPhone) },
@@ -3401,6 +3405,7 @@ const STU_COLS = [
   { key: "motherNid", label: "মাতার এনআইডি", render: ({ s }) => stuV(s.motherNid) },
   { key: "motherPhone", label: "মাতার মোবাইল", render: ({ s }) => stuV(s.motherPhone) },
   { key: "motherOccupation", label: "মাতার পেশা", render: ({ s }) => stuV(s.motherOccupation) },
+  { key: "mobile", label: "মোবাইল নং", render: ({ s }) => stuV(s.guardianPhone || s.fatherPhone || s.motherPhone) },
   { key: "guardianName", label: "অভিভাবকের নাম", render: ({ s }) => stuV(s.guardianName) },
   { key: "guardianPhone", label: "অভিভাবকের মোবাইল", render: ({ s }) => stuV(s.guardianPhone) },
   { key: "siblings", label: "ভাইবোনের সংখ্যা", render: ({ s }) => stuV(s.siblings) },
@@ -3437,14 +3442,21 @@ const STU_COLS = [
   { key: "due", label: "ফি বকেয়া", render: ({ due }) => due > 0 ? <span className="badge badge-red">৳{money(due)}</span> : <span className="badge badge-green">Paid</span> },
   { key: "status", label: "অবস্থা", render: ({ activationInfo }) => <span className={`badge ${activationInfo.status === "Active" ? "badge-green" : "badge-slate"}`}>{activationInfo.status}</span> },
 ];
+// On screen the table shows only these columns (in this order); every other column of the
+// admission form is hidden on screen and appears only on paper when ticked in the Print List dialog.
+const STU_SCREEN_KEYS = ["photo", "name", "className", "roll", "session", "currentClass", "gender", "religion", "fatherName", "mobile", "permanentAddr", "due", "status"];
+const STU_COLS = [
+  ...STU_SCREEN_KEYS.map(k => STU_COLS_DEF.find(c => c.key === k)),
+  ...STU_COLS_DEF.filter(c => !STU_SCREEN_KEYS.includes(c.key)),
+];
 // The columns ticked by default when the Print List dialog opens (the old compact list).
-const STU_PRINT_DEFAULT = ["photo", "studentId", "roll", "name", "className", "section", "guardianPhone", "due", "status"];
+const STU_PRINT_DEFAULT = ["photo", "studentId", "roll", "name", "currentClass", "guardianPhone", "due", "status"];
 
-function StudentListTab({ students, allStudents, query, setQuery, classFilter, setClassFilter, onEdit, onDelete, onPrint, feeRules, invoices, promotions, classHistories, activations, config }) {
+function StudentListTab({ students, allStudents, query, setQuery, classFilter, setClassFilter, onEdit, onDelete, onPrint, onNew, lang, feeRules, invoices, promotions, classHistories, activations, config }) {
   const [ageOpen, setAgeOpen] = useState(false);
   const [printDlg, setPrintDlg] = useState(false);          // column-picker dialog open?
   const [printSel, setPrintSel] = useState(STU_COLS.map(c => c.key)); // columns that go to paper (all until the user picks)
-  const [dlgSel, setDlgSel] = useState(STU_PRINT_DEFAULT);  // ticks inside the dialog
+  const [dlgSel, setDlgSel] = useState([]);  // ticks inside the dialog — always starts empty on every open
   const [pendingPrint, setPendingPrint] = useState(false);
 
   // The dialog is a modal, and a modal hides the page behind it while printing — so it is closed
@@ -3455,6 +3467,14 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
     return () => clearTimeout(t);
   }, [pendingPrint, printDlg]);
 
+  // After the print dialog of the browser closes (printed OR cancelled), go back to "all columns"
+  // so nothing stays selected for the next time.
+  useEffect(() => {
+    const reset = () => { setPrintSel(STU_COLS.map(c => c.key)); setDlgSel([]); };
+    window.addEventListener("afterprint", reset);
+    return () => window.removeEventListener("afterprint", reset);
+  }, []);
+  const closePrintDlg = () => { setPrintDlg(false); setDlgSel([]); };   // Close / X / outside click = cancel → clear ticks
   const allTicked = dlgSel.length === STU_COLS.length;
   const toggleAll = () => setDlgSel(allTicked ? [] : STU_COLS.map(c => c.key));
   const toggleOne = (k) => setDlgSel(sel => sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k]);
@@ -3467,11 +3487,11 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
   const noPrint = (k) => (printSel.includes(k) ? "" : "no-print");
 
   return (
-    <div className="card card-flush">
+    <div className="card card-flush stu-list-card">
       {ageOpen && <StudentAgeModal students={allStudents || students} promotions={promotions} config={config} onClose={() => setAgeOpen(false)} />}
       {printDlg && (
-        <Modal title="তালিকা প্রিন্ট — কলাম বাছাই করুন" onClose={() => setPrintDlg(false)} size="lg"
-          footer={<><button className="btn" onClick={() => setPrintDlg(false)}>Close</button><button className="btn btn-primary" disabled={!dlgSel.length} onClick={confirmPrint}><Icon.print />Print</button></>}>
+        <Modal title="তালিকা প্রিন্ট — কলাম বাছাই করুন" onClose={closePrintDlg} size="lg"
+          footer={<><button className="btn" onClick={closePrintDlg}>Close</button><button className="btn btn-primary" disabled={!dlgSel.length} onClick={confirmPrint}><Icon.print />Print</button></>}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, padding: "6px 0 10px", borderBottom: "1px solid var(--line)", marginBottom: 10, cursor: "pointer" }}>
             <input type="checkbox" checked={allTicked} onChange={toggleAll} /> সকল
             <span style={{ fontWeight: 400, color: "var(--slate-soft)", fontSize: 12.5 }}>({dlgSel.length}/{STU_COLS.length} কলাম নির্বাচিত)</span>
@@ -3495,7 +3515,8 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
             {CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <button className="btn btn-sm" onClick={() => setAgeOpen(true)}>Age</button>
-          <button className="btn btn-sm" onClick={() => setPrintDlg(true)}><Icon.print />Print List</button>
+          <button className="btn btn-sm" title="তালিকা প্রিন্ট" onClick={() => { setDlgSel([]); setPrintDlg(true); }}><Icon.print />সকল</button>
+          <button className="btn btn-primary btn-sm" onClick={onNew}><Icon.plus />New Admission</button>
         </div>
       </div>
       {students.length === 0 ? (
@@ -3506,7 +3527,7 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
           <table className="stu-all-table">
             <thead>
               <tr>
-                {STU_COLS.map(c => <th key={c.key} className={noPrint(c.key)}>{c.label}</th>)}
+                {STU_COLS.map(c => <th key={c.key} className={[STU_SCREEN_KEYS.includes(c.key) ? "" : "stu-pc", noPrint(c.key)].filter(Boolean).join(" ")}>{c.label}</th>)}
                 <th className="no-print"></th>
               </tr>
             </thead>
@@ -3517,11 +3538,12 @@ function StudentListTab({ students, allStudents, query, setQuery, classFilter, s
                   due: studentDueFromRules(s, feeRules, invoices, promotions, classHistories, activations),
                   current: getCurrentStatus(s, promotions),
                   activationInfo: getActivationStatus(s, activations),
+                  lang,
                 };
                 return (
                   <tr key={s.id}>
                     {STU_COLS.map(c => (
-                      <td key={c.key} className={[c.mono ? "mono" : "", c.wide ? "stu-wide" : "", noPrint(c.key)].filter(Boolean).join(" ")}>{c.render(ctx)}</td>
+                      <td key={c.key} className={[c.mono ? "mono" : "", c.wide ? "stu-wide" : "", STU_SCREEN_KEYS.includes(c.key) ? "" : "stu-pc", noPrint(c.key)].filter(Boolean).join(" ")}>{c.render(ctx)}</td>
                     ))}
                     <td className="no-print">
                       <div style={{ display: "flex", gap: 6 }}>
@@ -7814,7 +7836,7 @@ function SubjectListDocModal({ group, config, onClose }) {
     <DocShell paper="portrait" title={`${group.className} — ${group.year} Subject List`} onClose={onClose}>
       <div className="doc-preview">
         <div style={{ position: "relative", textAlign: "center", borderBottom: "2px solid var(--moss-deep)", padding: config.schoolLogo ? "0 82px 12px" : "0 0 12px", minHeight: config.schoolLogo ? 82 : 0, marginBottom: 14 }}>
-          {config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 0, top: 0 }} />}
+          {config.schoolLogo && <img src={config.schoolLogo} alt="" style={{ width: 70, height: 70, objectFit: "contain", position: "absolute", left: 10, top: 0 }} />}
           <AutoFitLine text={config.schoolName || "School Name"} maxPt={18} style={{ fontFamily: "'Fraunces',serif", fontWeight: 800 }} />
           {config.schoolAddress && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{config.schoolAddress}</div>}
           {schoolContactText(config) && <div style={{ fontSize: 11, color: "var(--slate-soft)" }}>{schoolContactText(config)}</div>}
@@ -8949,6 +8971,7 @@ const I18N_PAIRS = [
 ];
 // Bengali-only source texts (hardcoded Bengali in the app) → English when EN is selected.
 const I18N_BN_TO_EN = [
+  ["সকল","All"],["ছবি","Photo"],["নাম","Name"],["শ্রেণি","Class"],["বর্তমান শ্রেণি","Current Class"],["রোল","Roll"],["শিক্ষাবর্ষ","Session"],["লিঙ্গ","Gender"],["ধর্ম","Religion"],["পিতার নাম","Father's Name"],["মোবাইল নং","Mobile No."],["স্থায়ী ঠিকানা","Permanent Address"],["অবস্থা","Status"],
   ["প্রাক প্রাথমিক","Pre-Primary"],["প্রথম শ্রেণি","Class One"],["দ্বিতীয় শ্রেণি","Class Two"],["তৃতীয় শ্রেণি","Class Three"],["চতুর্থ শ্রেণি","Class Four"],["পঞ্চম শ্রেণি","Class Five"],
   ["মৌলিক বিষয়","Core Subjects"],["সহ-পাঠ্যক্রমিক","Co-curricular"],["ধারাবাহিক মূল্যায়ণ","Continuous Assessment"],["সামষ্টিক মূল্যায়ণ","Summative Assessment"],
   ["সামষ্টিক","Summative"],["মূল্যায়ণ","Assessment"],["পাঠ্যপুস্তক","Textbook"],["কাজ","Work"],["শ্রেণি","Class"],["সক্রিয়তা","Activity"],["ভাষা","Language"],["দক্ষতা","Skill"],["ক্লাস","Class"],["টেস্ট","Test"],
@@ -9304,7 +9327,7 @@ function AppShell() {
         <div className="content" key={`${active}-${subTab}-${navSeq}`}>
           <ConnectionBanner config={viewConfig} onOpenSettings={() => setActive("settings")} />
           {active === "dashboard" && <Dashboard data={store.data} config={viewConfig} lang={lang} />}
-          {active === "students" && <StudentsModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
+          {active === "students" && <StudentsModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} lang={lang} />}
           {active === "allcard" && <AllCardModule data={store.data} config={viewConfig} initialCardType={subTab} save={store.save} remove={store.remove} />}
           {active === "invoice" && <FeeInvoiceModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} />}
           {active === "teachers" && <TeachersModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
