@@ -1139,10 +1139,11 @@ tbody tr:last-child td{border-bottom:none;}
    certificate background design from Settings stays fully visible underneath. The row itself
    gets its own inset (beyond .protyon-print's own 0.3in) so the logo sits noticeably clear of
    the decorative frame corner rather than flush against it; the divider below stays full-width. */
-.protyon-header-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:0 0.6in; }
-.protyon-header-logo{ width:70px; height:70px; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-top: 0.2in; }
+.protyon-header-row{ display:block; padding:0 0.3in; min-height:1.12in; }
+.protyon-header-logo{ position:absolute; right:100%; margin-right:12px; top:0.12in; width:92px; height:92px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .protyon-header-logo img{ width:100%; height:100%; object-fit:contain; }
-.protyon-header-center{ flex:1; min-width:0; text-align:center; }
+.protyon-header-center{ min-width:0; text-align:center; }
+.protyon-name-anchor{ position:relative; display:table; margin:0 auto; max-width:100%; }
 .protyon-header-name{ font-family:'Fraunces',serif; font-size:27px; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; padding-top: 0.15in;}
 .protyon-header-address{ font-size:12px; margin-top:3px; }
 .protyon-header-contact{ font-size:11.5px; margin-top:2px; opacity:0.85; }
@@ -1162,6 +1163,7 @@ tbody tr:last-child td{border-bottom:none;}
   display:inline-block; font-family:'Fraunces',serif; font-size:28px; font-weight:800;
   letter-spacing:0.06em; text-transform:uppercase;
   border-bottom:3px solid var(--gold);
+  line-height:1.05; padding-bottom:1px;
 }
 .protyon-body{ text-align:justify; }
 .protyon-body b{ font-weight:700; }
@@ -1243,7 +1245,7 @@ tbody tr:last-child td{border-bottom:none;}
   width:1.3in;height:1.3in;object-fit:contain;opacity:0.08;z-index:0;pointer-events:none;
 }
 .scp-school{font-family:'Fraunces',serif;font-size:9.5pt;font-weight:700;text-align:center;position:relative;z-index:1;}
-.scp-address{font-size:6pt;color:var(--slate-soft);text-align:center;position:relative;z-index:1;}
+.scp-address{font-size:6pt;color:var(--slate-soft);text-align:center;position:relative;z-index:1;display:block;width:100%;white-space:nowrap;overflow:hidden;}
 .scp-exam{font-size:7.5pt;font-weight:600;text-align:center;margin:0.04in 0;padding-bottom:0.04in;border-bottom:1px dashed var(--line);position:relative;z-index:1;}
 .scp-body{display:flex;gap:0.08in;flex:1;margin-top:0.04in;position:relative;z-index:1;}
 .scp-photo{width:0.62in;height:0.75in;flex-shrink:0;border:1px solid var(--line);border-radius:0.03in;overflow:hidden;background:var(--paper);display:flex;align-items:center;justify-content:center;}
@@ -2036,12 +2038,21 @@ function money(n) {
   return num.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
+// Current display language ("bn" | "en"), read from the same key the BN/EN buttons save to.
+function getLang() { try { return localStorage.getItem("sms_lang_v1") === "bn" ? "bn" : "en"; } catch (e) { return "en"; } }
+// Picks the Bangla or English version of a stored value depending on the selected language.
+// Roll number follows the language: Bangla digits in BN, English digits in EN.
+const rollText = (v) => (v === undefined || v === null || v === "" ? "" : getLang() === "bn" ? toBnDigits(v) : String(v).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
+const langPick = (bn, en) => ((getLang() === "bn" ? (bn || en) : (en || bn)) || "");
+// Every date follows the selected language: Bangla digits + Bangla month in BN, English in EN.
 function fmtDate(d) {
   if (!d) return "—";
   try {
     const dt = new Date(d);
     if (isNaN(dt.getTime())) return d;
-    return dt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    return getLang() === "bn"
+      ? dt.toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" })
+      : dt.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   } catch (e) { return d; }
 }
 
@@ -5428,7 +5439,7 @@ function studentStatusUrl(studentId) {
 // Because the fitting is done by CSS at layout time, it is correct on screen, in the print preview
 // and on paper, even inside .print-only blocks that are display:none on screen, and it
 // re-fits automatically if the page/box width changes.
-function AutoFitLine({ text, className = "", maxPt = 12, style, ls = 0.02 }) {
+function AutoFitLine({ text, className = "", maxPt = 12, style, ls = 0.02, hug = false, maxW }) {
   const innerRef = useRef(null);
   const label = String(text || "").toUpperCase();
   const [em, setEm] = useState(label.length * (0.9 + ls));
@@ -5463,7 +5474,7 @@ function AutoFitLine({ text, className = "", maxPt = 12, style, ls = 0.02 }) {
     };
   }, [label, ls, className]);
   return (
-    <div className="fit-wrap">
+    <div className="fit-wrap" style={hug ? { width: (em * maxPt).toFixed(2) + "pt", maxWidth: maxW || "100%", margin: "0 auto" } : undefined}>
       <div ref={innerRef} className={`${className} fit-name`}
         style={{ ...style, "--fit-em": em, "--fit-max": maxPt + "pt", letterSpacing: ls + "em" }}>{label}</div>
     </div>
@@ -5484,10 +5495,10 @@ function StudentIdCardPhysical({ student, config }) {
       <div className="icp-photo">
         {student.photoUrl ? <img src={student.photoUrl} alt="" /> : <Icon.students style={{ opacity: 0.3 }} width={22} height={22} />}
       </div>
-      <div className="icp-name">{student.name}</div>
+      <div className="icp-name">{langPick(student.nameBn, student.name)}</div>
       <div className="icp-body">
         <FieldRow name="ID No" value={student.studentId || "—"} />
-        <FieldRow name="Roll" value={student.roll || "—"} />
+        <FieldRow name="Roll" value={rollText(student.roll) || "—"} />
         <FieldRow name="Class" value={student.className || "—"} />
         <FieldRow name="Session" value={student.session || "—"} />
       </div>
@@ -5510,8 +5521,8 @@ function SeatCardPhysical({ student, config, examName }) {
     <div className="seat-card-physical">
       {config.schoolLogo && <img className="scp-watermark" src={config.schoolLogo} alt="" />}
       <AutoFitLine className="scp-school" text={config.schoolName || "School Name"} maxPt={11} ls={0.01} />
-      {config.schoolAddress && <div className="scp-address">{config.schoolAddress}</div>}
-      {schoolContactText(config) && <div className="scp-address">{schoolContactText(config)}</div>}
+      {config.schoolAddress && <AdmFitVal cls="scp-address" min={3}>{config.schoolAddress}</AdmFitVal>}
+      {schoolContactText(config) && <AdmFitVal cls="scp-address" min={3}>{schoolContactText(config)}</AdmFitVal>}
       <div className="scp-exam">{examName || "Examination"}</div>
       <div className="scp-body">
         <div className="scp-photo">
@@ -5519,14 +5530,14 @@ function SeatCardPhysical({ student, config, examName }) {
         </div>
         <div className="scp-fields">
           <FieldRow name="ID No" value={<span className="mono">{student.studentId || "—"}</span>} />
-          <FieldRow name="Name" value={student.name} />
-          <FieldRow name="Roll" value={student.roll || "—"} />
+          <FieldRow name="Name" value={langPick(student.nameBn, student.name)} />
+          <FieldRow name="Roll" value={rollText(student.roll) || "—"} />
           <FieldRow name="Class" value={student.className || "—"} />
           <FieldRow name="Section" value={student.section || "—"} />
           <FieldRow name="Session" value={student.session || "—"} />
         </div>
       </div>
-      {student.roll ? <div className="scp-roll-circle" style={{ fontSize: String(student.roll).length > 3 ? "14pt" : String(student.roll).length > 2 ? "18pt" : "22pt" }}>{student.roll}</div> : null}
+      {student.roll ? <div className="scp-roll-circle" style={{ fontSize: String(student.roll).length > 3 ? "14pt" : String(student.roll).length > 2 ? "18pt" : "22pt" }}>{rollText(student.roll)}</div> : null}
     </div>
   );
 }
@@ -5561,9 +5572,9 @@ function AdmitCardPhysical({ student, config, examName }) {
 
         <div className="acp-fields">
           <FieldRow name="ID No" value={<span className="mono">{student.studentId || "—"}</span>} />
-          <FieldRow name="Name" value={student.name} />
+          <FieldRow name="Name" value={langPick(student.nameBn, student.name)} />
           <FieldRow name="Class" value={student.className || "—"} />
-          <FieldRow name="Roll" value={student.roll || "—"} />
+          <FieldRow name="Roll" value={rollText(student.roll) || "—"} />
           <FieldRow name="Section" value={student.section || "—"} />
           <FieldRow name="Session" value={student.session || "—"} />
         </div>
@@ -5800,7 +5811,7 @@ function ProtyonModule({ students, promotions, certificates, config, save, remov
         )}
       </div>
 
-      {printCert && <CertificatePrintModal certificate={printCert} config={config} onClose={() => setPrintCert(null)} />}
+      {printCert && <CertificatePrintModal certificate={printCert} config={config} students={students} onClose={() => setPrintCert(null)} />}
     </div>
   );
 }
@@ -5832,6 +5843,9 @@ function CertificateFormModal({ students, promotions, certificates, config, onSa
       fatherName: selected.fatherName,
       motherName: selected.motherName,
       permanentAddress: formatPermanentAddress(selected),
+      nameBn: selected.nameBn || "",
+      fatherNameEn: selected.fatherNameEn || "",
+      motherNameEn: selected.motherNameEn || "",
       className: current.className,
       section: current.section,
       roll: current.roll,
@@ -5885,12 +5899,12 @@ function CertificateFormModal({ students, promotions, certificates, config, onSa
 
 // Print-only wrapper so a previously issued certificate can be reprinted from the log without
 // re-selecting the student — mirrors SavedInvoicePrintModal's pattern.
-function CertificatePrintModal({ certificate, config, onClose }) {
+function CertificatePrintModal({ certificate, config, students, onClose }) {
   function handlePrint() { window.print(); }
   return (
     <Modal preview title="Print Protyon" onClose={onClose} size="xl"
       footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn btn-primary" onClick={handlePrint}><Icon.print />Print</button></>}>
-      <CertificatePrint certificate={certificate} config={config} />
+      <CertificatePrint certificate={certificate} config={config} students={students} />
     </Modal>
   );
 }
@@ -5906,7 +5920,10 @@ function CertificatePrintModal({ certificate, config, onClose }) {
 // footer/credit line (hideFooter, and this component draws no credit line of its own, unlike
 // Admission Form/Invoice/Admit Card which draw their own copy of it). Both Writer and Head Teacher
 // sign — Writer on the left, Principal on the right.
-function CertificatePrint({ certificate: c, config }) {
+function CertificatePrint({ certificate: c, config, students }) {
+  const stu = (students || []).find(s => s.id === c.studentId) || {};
+  const nmBn = c.nameBn || stu.nameBn, nmEn = c.name || stu.name;
+  const faEn = c.fatherNameEn || stu.fatherNameEn, moEn = c.motherNameEn || stu.motherNameEn;
   usePrintChrome({ hideFooter: true });
   const phones = (config.schoolPhones || []).filter(Boolean);
   return (
@@ -5915,9 +5932,12 @@ function CertificatePrint({ certificate: c, config }) {
         {config.certificateBgUrl && <img src={config.certificateBgUrl} alt="" className="protyon-bg-img" />}
         <div className="protyon-content">
           <div className="protyon-header-row">
-            <div className="protyon-header-logo">{config.schoolLogo ? <img src={config.schoolLogo} alt="" /> : null}</div>
             <div className="protyon-header-center">
-              <AutoFitLine className="protyon-header-name" text={config.schoolName || "School Name"} maxPt={20} ls={0.03} />
+              {/* The whole header block stays centred on the page; the logo hangs just to the LEFT of the name. */}
+              <div className="protyon-name-anchor">
+                {config.schoolLogo ? <div className="protyon-header-logo"><img src={config.schoolLogo} alt="" /></div> : null}
+                <AutoFitLine className="protyon-header-name" text={config.schoolName || "School Name"} maxPt={getLang() === "en" ? 20 : 26} maxW={getLang() === "en" ? "min(6.2in, calc(100% - 210px))" : "calc(100% - 210px)"} ls={0.03} hug />
+              </div>
               {config.schoolAddress && <div className="protyon-header-address">{config.schoolAddress}</div>}
               {schoolContactText(config) && (
                 <div className="protyon-header-contact">
@@ -5925,7 +5945,6 @@ function CertificatePrint({ certificate: c, config }) {
                 </div>
               )}
             </div>
-            <div className="protyon-header-logo" />
           </div>
           <hr className="protyon-divider" />
 
@@ -5936,11 +5955,22 @@ function CertificatePrint({ certificate: c, config }) {
               <div>Date: <b>{fmtDate(c.date)}</b></div>
             </div>
             <div className="protyon-body">
-              This is to certify that <b>{c.name}</b>, son/daughter of <b>{c.fatherName || "—"}</b> and <b>{c.motherName || "—"}</b>,
-              permanent address <b>{c.permanentAddress || "—"}</b>, is a regular/former student of {config.schoolName || "this institution"}
-              {c.className ? <> (Class: {c.className}{c.section ? `, Section: ${c.section}` : ""}{c.roll ? `, Roll: ${c.roll}` : ""})</> : null}.
-              Student ID: <b className="mono">{c.studentDisplayId}</b>. To the best of our knowledge, his/her moral character and conduct
-              have been found satisfactory. We wish him/her every success in life.
+              {getLang() === "bn" ? (
+                <>
+                  এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <b>{langPick(nmBn, nmEn)}</b>, পিতা: <b>{langPick(c.fatherName, faEn) || "—"}</b> ও মাতা: <b>{langPick(c.motherName, moEn) || "—"}</b>,
+                  স্থায়ী ঠিকানা: <b>{c.permanentAddress || "—"}</b>, {config.schoolName || "এই প্রতিষ্ঠানের"} একজন নিয়মিত/প্রাক্তন শিক্ষার্থী
+                  {c.className ? <> (শ্রেণি: {c.className}{c.section ? `, শাখা: ${c.section}` : ""}{c.roll ? `, রোল: ${rollText(c.roll)}` : ""})</> : null}।
+                  শিক্ষার্থী আইডি: <b className="mono">{c.studentDisplayId}</b>। আমাদের জানামতে তার নৈতিক চরিত্র ও আচরণ সন্তোষজনক। আমরা তার জীবনের সর্বাঙ্গীণ সাফল্য কামনা করি।
+                </>
+              ) : (
+                <>
+                  This is to certify that <b>{langPick(nmBn, nmEn)}</b>, son/daughter of <b>{langPick(c.fatherName, faEn) || "—"}</b> and <b>{langPick(c.motherName, moEn) || "—"}</b>,
+                  permanent address <b>{c.permanentAddress || "—"}</b>, is a regular/former student of {config.schoolName || "this institution"}
+                  {c.className ? <> (Class: {c.className}{c.section ? `, Section: ${c.section}` : ""}{c.roll ? `, Roll: ${rollText(c.roll)}` : ""})</> : null}.
+                  Student ID: <b className="mono">{c.studentDisplayId}</b>. To the best of our knowledge, his/her moral character and conduct
+                  have been found satisfactory. We wish him/her every success in life.
+                </>
+              )}
             </div>
             <div className="protyon-signatures">
               <div className="protyon-sig"><div className="protyon-sig-line">Writer</div></div>
@@ -8603,7 +8633,7 @@ function ProgressReportTab({ data, config }) {
       ) : mode === "class" && !REPORT_CLASSES.includes(className) ? (
         <EmptyState title="এই শ্রেণির প্রোগ্রেস রিপোর্ট ফরমেট এখনো যুক্ত করা হয়নি" sub="বর্তমানে প্রাক প্রাথমিক, ১ম ও ২য় শ্রেণির প্রোগ্রেস রিপোর্ট আছে।" />
       ) : toShow.length === 0 ? (
-        <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী নেই" sub="Students → Promotion / Class History দেখুন।" />
+        <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি" sub="Students → Promotion / Class History দেখুন।" />
       ) : toShow.some(x => PR_UPPER_CLASSES.includes(x.cls) && reports[x.cls].subjects.length === 0) ? (
         <EmptyState title="এই শ্রেণির বিষয় সেটআপ করা হয়নি" sub="Settings → Subject Setup থেকে এই বছরের বিষয় যুক্ত করুন।" />
       ) : (
@@ -8710,7 +8740,7 @@ function ProgressEvalTab({ data, save, config }) {
           ) : !format ? (
             <EmptyState title="এই শ্রেণির ফরমেট এখনো যুক্ত করা হয়নি" sub={`"${className}" শ্রেণির মূল্যায়ন ফরমেট যুক্ত হলে এখানে দেখা যাবে।`} />
           ) : classStudents.length === 0 ? (
-            <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী নেই" sub="Students → Promotion / Class History দেখুন।" />
+            <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি" sub="Students → Promotion / Class History দেখুন।" />
           ) : (
             <>
               <div style={{ fontSize: 13, color: "var(--slate-soft)", marginBottom: 10 }}>
@@ -9451,6 +9481,9 @@ function loadLang() { try { return localStorage.getItem(LANG_KEY) === "bn" ? "bn
 
 // [English, Bengali] pairs (used both ways).
 const I18N_PAIRS = [
+  ["Instructions for the examination hall:","পরীক্ষা কক্ষের নির্দেশনা:"],["Instructions for the examination hall","পরীক্ষা কক্ষের নির্দেশনা"],
+  ["Bring the admit card, pen, writing board, pencil, eraser, and necessary materials.","প্রবেশপত্র, কলম, লেখার বোর্ড, পেন্সিল, রাবার ও প্রয়োজনীয় সরঞ্জাম সঙ্গে আনতে হবে।"],
+  ["No","নং"],["Scan for status","স্ট্যাটাসের জন্য স্ক্যান করুন"],
   ["Progress Report","প্রোগ্রেস রিপোর্ট"],
   ["Progress Evaluation","অগ্রগতি মূল্যায়ন"],
   ["Entry","এন্ট্রি"],
@@ -9582,7 +9615,7 @@ const I18N_PAIRS = [
   ["Number","নম্বর"],["Point","পয়েন্ট"],["Guardian's Comment","অভিভাবকের মন্তব্য"],["ACADEMIC MARKSHEET","একাডেমিক মার্কশীট"],["Subject Code","বিষয় কোড"],["Subject Name","বিষয়ের নাম"],["Class Subject List","শ্রেণির বিষয় তালিকা"],
   ["Annual Examination","বার্ষিক পরীক্ষা"],["1st Model Examination","১ম মডেল পরীক্ষা"],["2nd Model Examination","২য় মডেল পরীক্ষা"],["3rd Model Examination","৩য় মডেল পরীক্ষা"],["1st Semester Examination","প্রথম প্রান্তিক মূল্যায়ন"],
   ["2nd Semester Examination","দ্বিতীয় প্রান্তিক মূল্যায়ন"],["3rd Semester Examination","তৃতীয় প্রান্তিক মূল্যায়ন"],["Outstanding","অসাধারণ"],["Excellent","চমৎকার"],["Very Good","অতি উত্তম"],["Good","ভালো"],["Average","গড়"],["Needs Improvement","উন্নতি প্রয়োজন"],
-  ["Obtained/Marks","প্রাপ্ত/নম্বর"],["total classes held","মোট অনুষ্ঠিত শ্রেণি"],["No students found in this class for this year","এই বছরে এই শ্রেণিে কোনো শিক্ষার্থী পাওয়া যায়নি"],
+  ["Obtained/Marks","প্রাপ্ত/নম্বর"],["total classes held","মোট অনুষ্ঠিত শ্রেণি"],["No students found in this class for this year","এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি"],
   ["No subjects set up for this class/year","এই শ্রেণি/বছরের জন্য কোনো বিষয় সেটআপ নেই"],["Add subjects first from Subject Setup.","প্রথমে বিষয় সেটআপ থেকে বিষয় যোগ করুন।"],
   ["Enter exam name first","প্রথমে পরীক্ষার নাম দিন"],
   // ---- Misc
@@ -9647,12 +9680,24 @@ function i18nText(text, lang) {
 }
 
 const I18N_SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE"]);
+// Printed documents whose numbers (roll, ID, session, dates, certificate no…) switch digit style with the language.
+const I18N_DIGIT_SCOPE = ".id-card-physical, .admit-card-physical, .seat-card-physical, .protyon-print, .teacher-id-card-physical";
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+// Numbers in the printed documents (roll, ID, session, certificate no, dates…) are ALWAYS English digits.
+function i18nDigits(text) {
+  return text.replace(/\S+/g, (tok) => /@|https?:|www\./i.test(tok) ? tok : tok.replace(/[০-৯]/g, d => String(BN_DIGITS.indexOf(d))));
+}
+// Mobile numbers (01XXXXXXXXX / +8801XXXXXXXXX, Bangla or English digits) are ALWAYS English digits, everywhere.
+function i18nPhones(text) {
+  return text.replace(/(?:\+?(?:৮৮|88))?[০0][১1][০-৯0-9](?:[-\s]?[০-৯0-9]){8}/g, m => m.replace(/[০-৯]/g, d => String(BN_DIGITS.indexOf(d))));
+}
 function i18nNode(node, lang) {
   if (node.nodeType === 3) {
     const parent = node.parentNode;
     if (!parent || I18N_SKIP.has(parent.nodeName)) return;
-    if (parent.closest && parent.closest("[data-no-i18n]")) return; // e.g. the Bangla admission form
-    const next = i18nText(node.nodeValue, lang);
+    const fixedText = parent.closest && parent.closest("[data-no-i18n]"); // e.g. the Bangla admission form: words stay as written
+    let next = fixedText ? node.nodeValue : i18nText(node.nodeValue, lang);
+    next = i18nPhones(next);
     if (next !== node.nodeValue) {
       // An <option> without its own value attribute uses its text as its value — freeze the
       // original text as the value first so controlled <select>s keep matching their stored value.
@@ -9662,8 +9707,8 @@ function i18nNode(node, lang) {
     return;
   }
   if (node.nodeType !== 1) return;
-  if (node.closest && node.closest("[data-no-i18n]")) return;
-  if (node.hasAttribute) {
+  const fixedEl = node.closest && node.closest("[data-no-i18n]");
+  if (!fixedEl && node.hasAttribute) {
     ["placeholder", "title"].forEach(a => {
       if (node.hasAttribute(a)) { const v = node.getAttribute(a), n = i18nText(v, lang); if (n !== v) node.setAttribute(a, n); }
     });
