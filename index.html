@@ -354,8 +354,63 @@ input,select,textarea{font-family:inherit;}
 .table-wrap{overflow-x:auto;}
 .stu-all-table th,.stu-all-table td{white-space:nowrap;}
 .stu-all-table .stu-pc{display:none;}
+.pr-scroll{overflow-x:auto;}
+.pr-card{box-sizing:border-box;width:271mm;height:182mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;padding:1mm 2mm;position:relative;overflow:hidden;}
+.pr-head{position:relative;text-align:center;height:34mm;}
+.pr-logo{position:absolute;left:6mm;top:2mm;width:24mm;height:24mm;object-fit:contain;}
+.pr-photo{position:absolute;right:2mm;top:0;width:25mm;height:30mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9pt;line-height:1.25;overflow:hidden;}
+.pr-photo img{width:100%;height:100%;object-fit:cover;}
+.pr-school{font-size:25pt;font-weight:800;line-height:1.15;letter-spacing:0.5px;margin:0 30mm;}
+.pr-bar{display:inline-block;background:#000;color:#fff;border-radius:8px;padding:1.2mm 6mm;font-size:13.5pt;font-weight:800;margin-top:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.pr-sub{font-size:10.5pt;margin-top:1.5mm;}
+.pr-info{display:flex;justify-content:space-between;font-size:11.5pt;font-weight:800;padding:0 14mm 0 25mm;margin:1mm 0 2.5mm;}
+.pr-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}
+.pr-table th,.pr-table td{border:1px solid #000;padding:0 1.2mm;text-align:center;vertical-align:middle;}
+.pr-table td.pr-ind{text-align:left;line-height:1.25;}
+.pr-table tbody tr{height:8.7mm;}
+.pr-table thead tr{height:27mm;}
+.pr-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:800;font-size:9pt;margin:0 auto;}
+.pr-table .pr-g{font-weight:800;font-size:10.5pt;}
+.pr-table .pr-term{font-weight:800;font-size:10pt;}
+.pr-sign{position:absolute;left:0;right:0;bottom:3mm;display:flex;justify-content:space-between;padding:0 28mm;font-size:11pt;}
+.pr-sign div{text-align:center;min-width:55mm;}
+/* Class 1-2 progress report (portrait A4) */
+.rp-card{box-sizing:border-box;width:184mm;height:262mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;position:relative;overflow:hidden;font-size:8.5pt;}
+.rp-blue{color:#25489c;}
+.rp-head{position:relative;text-align:center;height:36mm;}
+.rp-bism{font-size:8pt;font-weight:800;}
+.rp-logo{position:absolute;left:2mm;top:6mm;width:22mm;height:22mm;object-fit:contain;}
+.rp-qr{position:absolute;right:0;top:3mm;width:24mm;height:24mm;border:1px solid #888;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.rp-qr img{width:100%;height:100%;object-fit:contain;}
+.rp-school{font-size:23pt;font-weight:800;line-height:1.1;margin:0 26mm;}
+.rp-addr{font-size:8.2pt;font-weight:800;line-height:1.35;margin:1mm 26mm 0;}
+.rp-title{font-size:17pt;font-weight:700;margin-top:1mm;}
+.rp-top{display:flex;gap:2mm;margin-bottom:2mm;}
+.rp-card table{border-collapse:collapse;table-layout:fixed;}
+.rp-card th,.rp-card td{border:1px solid #000;padding:0 1mm;vertical-align:middle;}
+.rp-info{width:124mm;font-weight:800;font-size:9pt;}
+.rp-info td{height:6.3mm;}
+.rp-grade{width:58mm;text-align:center;font-size:8.5pt;}
+.rp-grade td,.rp-grade th{height:6.3mm;}
+.rp-bar{background:#e3e3e3;text-align:center;font-size:13pt;font-weight:700;height:8mm;}
+.rp-sub{width:100%;text-align:center;font-size:8pt;}
+.rp-sub th{font-weight:800;}
+.rp-sub tbody td{height:6.7mm;}
+.rp-sub td.rp-name{text-align:left;font-weight:800;font-size:8.8pt;}
+.rp-shade{background:#d9d9d9 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rp-qual{width:100%;font-size:8.2pt;margin-top:2.5mm;}
+.rp-qual td.rp-d{text-align:left;line-height:1.3;}
+.rp-cm{width:100%;margin-top:3mm;text-align:center;font-weight:800;font-size:9pt;}
+.rp-sg{position:absolute;left:0;right:0;bottom:3mm;display:flex;justify-content:space-between;padding:0 6mm;font-size:10pt;font-weight:800;}
+.rp-sg div{text-align:center;min-width:42mm;}
+.rp-sg .rp-line{border-top:1px solid #000;margin-bottom:1mm;}
 .stu-all-table td.stu-wide{white-space:normal;min-width:220px;}
 @media print{
+  .pr-scroll{overflow:visible;}
+  .pr-card{border:0;margin:0 auto;break-after:page;page-break-after:always;}
+  .pr-card:last-child{break-after:auto;page-break-after:auto;}
+  .rp-card{border:0;margin:0 auto;break-after:page;page-break-after:always;}
+  .rp-card:last-child{break-after:auto;page-break-after:auto;}
   .stu-all-table .stu-pc{display:table-cell;}
   .section-actions{display:none !important;}
   .stu-list-card{margin:0 !important;padding:0 !important;border:0 !important;box-shadow:none !important;}
@@ -7688,6 +7743,7 @@ function ResultModule({ data, save, remove, config, initialTab }) {
       {tab === "marksEntry" && <MarksEntryTab data={data} save={save} config={config} />}
       {tab === "attendance" && <AttendanceTab data={data} save={save} config={config} />}
       {tab === "progress" && <ProgressEvalTab data={data} save={save} config={config} />}
+      {tab === "progressReport" && <ProgressReportTab data={data} config={config} />}
       {tab === "result" && <ResultTab data={data} config={config} />}
       {tab === "marksheet" && <MarksheetTab data={data} config={config} />}
     </div>
@@ -8165,6 +8221,397 @@ function AttendanceTab({ data, save, config }) {
           </div>
           <button className="btn btn-primary" onClick={handleSaveAll} disabled={saving}>{saving ? "Saving…" : "Save All Attendance"}</button>
         </>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Progress Report (প্রোগ্রেস রিপোর্ট) — প্রাক প্রাথমিক ---------- */
+const PR_CLASS = "প্রাক প্রাথমিক";
+const PR_TERM_LABELS = ["১ম প্রান্তিক", "২য় প্রান্তিক", "৩য় প্রান্তিক"];
+const PR_SUBJECTS = [
+  { label: "বাংলা", test: /বাংলা|bangla|bengali/i },
+  { label: "গণিত", test: /গণিত|math/i },
+  { label: "ইংরেজী", test: /ইংরেজ|english/i },
+];
+
+function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRows, subjects, termIdx }) {
+  const items = PROGRESS_FORMATS[PR_CLASS];
+  const monthVal = (m, key) => {
+    const row = progressIndex[`${m}|${year}|${student.id}`];
+    return row ? (row[key] || "") : "";
+  };
+  // Marks for one প্রান্তিক (= one Semester exam) and one subject, taken from Marks Entry.
+  const markFor = (ti, subIdx) => {
+    if (termIdx !== "all" && String(termIdx) !== String(ti)) return "";
+    const examName = SEMESTER_EXAMS[ti];
+    if (!examName) return "";
+    const row = marksRows.find(r => r.className === PR_CLASS && String(r.year) === String(year) && r.examName === examName && r.studentId === student.id);
+    if (!row || !row.marks) return "";
+    const sub = subjects.find(s => PR_SUBJECTS[subIdx].test.test(s.name || ""));
+    if (!sub) return "";
+    const cell = row.marks[sub.id];
+    if (cell === undefined || cell === "" || cell === null) return "";
+    return toBnDigits(round2(subjectObtainedMarks(sub, cell, false)));
+  };
+  const schoolName = config.schoolNameBn || config.schoolName || "";
+
+  return (
+    <div className="pr-card">
+      <div className="pr-head">
+        {config.schoolLogo && <img className="pr-logo" src={config.schoolLogo} alt="" />}
+        <div className="pr-school">{schoolName}</div>
+        <div className="pr-bar">প্রাক-প্রাথমিক শিক্ষার্থীর বছরব্যাপী শিখন অগ্রগতির পরিমাপক ছক- {toBnDigits(year)} খ্রি.</div>
+        <div className="pr-sub">(নিচের সূচকের ক্ষেত্রে <b>‘ক’</b> অথবা <b>‘খ’</b> লিখুন। এক্ষেত্রে <b>ক</b> = ভালো, <b>খ</b> = উন্নতির প্রয়োজন)</div>
+        <div className="pr-photo">{student.photoUrl ? <img src={student.photoUrl} alt="" /> : <span>শিক্ষার্থী<br />ছবি</span>}</div>
+      </div>
+      <div className="pr-info">
+        <span>শিশুর নাম: {student.nameBn || student.name}</span>
+        <span>শ্রেণি: {PR_CLASS}</span>
+        <span>রোল: {toBnDigits(student.roll)}</span>
+      </div>
+      <table className="pr-table">
+        <colgroup>
+          <col style={{ width: "8mm" }} /><col style={{ width: "98mm" }} />
+          {PROGRESS_MONTHS.map(m => <col key={m} style={{ width: "7.4mm" }} />)}
+          <col style={{ width: "25mm" }} /><col style={{ width: "25mm" }} /><col style={{ width: "25mm" }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            <th style={{ fontSize: "13pt", fontWeight: 800 }}>অগ্রগতি পরিমাপ সূচক</th>
+            {PROGRESS_MONTHS.map(m => <th key={m}><div className="pr-vert">{m}</div></th>)}
+            <th colSpan={3}><div className="pr-vert">প্রান্তিক মূল্যায়ণ</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it, i) => {
+            const g = Math.floor(i / 4), r = i % 4;
+            return (
+              <tr key={it.key}>
+                <td style={{ fontWeight: 700 }}>{toBnDigits(i + 1)}</td>
+                <td className="pr-ind">{it.key === "attend" ? it.label : it.label + "।"}</td>
+                {PROGRESS_MONTHS.map(m => <td key={m} className="pr-g">{monthVal(m, it.key)}</td>)}
+                {r === 0 && <td colSpan={3} className="pr-term">{PR_TERM_LABELS[g]}</td>}
+                {r === 1 && PR_SUBJECTS.map(s => <td key={s.label} className="pr-term">{s.label}</td>)}
+                {r === 2 && PR_SUBJECTS.map((s, si) => <td key={s.label} rowSpan={2} className="pr-g">{markFor(g, si)}</td>)}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="pr-sign">
+        <div><div style={{ minHeight: "6mm" }}>{student.responsibleTeacher || ""}</div><b>সহকারী শিক্ষক</b></div>
+        <div><div style={{ minHeight: "6mm" }}>{config.principalName || ""}</div><b>প্রধান শিক্ষক</b></div>
+      </div>
+    </div>
+  );
+}
+
+// ===== Class 1 & 2: Shikhon Ogrogoti Protibedon (portrait A4) — basically a marksheet =====
+const PR_UPPER_CLASSES = ["প্রথম শ্রেণি", "দ্বিতীয় শ্রেণি", "তৃতীয় শ্রেণি", "চতুর্থ শ্রেণি", "পঞ্চম শ্রেণি"];
+// 1–2: ধারাবাহিক ৫০ + সামষ্টিক ৫০;  3–5: ধারাবাহিক ৩০ + সামষ্টিক ৭০ (heading labels only — the marks come from Subject Setup / Marks Entry).
+const PR_LOWER_PAIR = ["প্রথম শ্রেণি", "দ্বিতীয় শ্রেণি"];
+const PR_GRADE_LETTERS = ["A", "B", "C", "D"];
+const prGrade = (obtained, full) => { const g = gradeFromMarks(obtained, full); return { label: g.label, letter: PR_GRADE_LETTERS[GRADE_SCALE.indexOf(g)] || "" }; };
+
+// Builds, for every student of one class, the term-wise marks, final result and attendance.
+function buildUpperReports(cls, year, classStudents, subjects, marksRows, attendanceRows, termIdx) {
+  const inc = (ti) => termIdx === "all" || String(termIdx) === String(ti);
+  const out = {};
+  classStudents.forEach(s => {
+    const terms = [0, 1, 2].map(ti => {
+      if (!inc(ti) || !SEMESTER_EXAMS[ti]) return subjects.map(() => null);
+      const row = marksRows.find(r => r.className === cls && String(r.year) === String(year) && r.examName === SEMESTER_EXAMS[ti] && r.studentId === s.id);
+      return subjects.map(sub => {
+        const cell = row && row.marks ? row.marks[sub.id] : undefined;
+        if (cell === undefined || cell === null || cell === "") return null;
+        const total = round2(subjectObtainedMarks(sub, cell, false));
+        if (cell && typeof cell === "object") {
+          const cont = round2(sumBy(CONTINUOUS_PARTS, pt => Number(cell[pt.key]) || 0));
+          const summ = hasSummative(sub) ? round2(Number(cell.summative) || 0) : null;
+          return { cont, summ, total };
+        }
+        return { cont: null, summ: null, total };
+      });
+    });
+    const attend = [0, 1, 2].map(ti => {
+      if (!inc(ti) || !SEMESTER_EXAMS[ti]) return null;
+      return attendanceFor(attendanceRows, cls, year, SEMESTER_EXAMS[ti], s.id);
+    });
+    const finals = subjects.map((sub, j) => {
+      const list = terms.map(tm => tm[j]).filter(Boolean);
+      return list.length ? round2(sumBy(list, c => c.total) / list.length) : null;
+    });
+    out[s.id] = { terms, attend, finals };
+  });
+  const ids = Object.keys(out);
+  const subHigh = subjects.map((_, j) => Math.max(0, ...ids.map(id => out[id].finals[j]).filter(v => v !== null)));
+  ids.forEach(id => {
+    const o = out[id];
+    o.subRank = o.finals.map((v, j) => v === null ? "" : 1 + ids.filter(k => out[k].finals[j] !== null && out[k].finals[j] > v).length);
+    o.subHigh = subHigh;
+    const have = o.finals.map((v, j) => v === null ? null : j).filter(j => j !== null);
+    o.totalAvg = have.length ? round2(sumBy(have, j => o.finals[j])) : null;
+    o.totalFull = sumBy(have, j => subjectRowTotal(subjects[j]));
+  });
+  const totHigh = Math.max(0, ...ids.map(id => out[id].totalAvg).filter(v => v !== null));
+  ids.forEach(id => {
+    const o = out[id];
+    o.totalHigh = totHigh;
+    o.merit = o.totalAvg === null ? "" : 1 + ids.filter(k => out[k].totalAvg !== null && out[k].totalAvg > o.totalAvg).length;
+  });
+  return out;
+}
+
+const PR_QUALITIES = [
+  ["সক্রিয়তা", "শিক্ষকের নির্দেশনামতো পাঠ্যপুস্তকের কাজ/ওয়ার্কশিট সম্পন্ন করা; বাড়ির কাজ সময়মতো সম্পন্ন করা; জোড়ায়/দলগত কাজে কার্যকরভাবে অংশগ্রহণ করা; প্রশ্নোত্তরে অংশ নেওয়া ইত্যাদি।"],
+  ["শৃঙ্খলা", "বিদ্যালয়ে নিয়মিত উপস্থিত থাকা; বিদ্যালয়ের সকল নিয়ম-শৃঙ্খলা মেনে চলা; পরিষ্কার-পরিচ্ছন্ন থাকা ইত্যাদি।"],
+  ["আচরণ", "শিক্ষক/বড়োদের সম্মান করা; ছোটদের স্নেহ করা; অন্যের প্রতি সমানুভূতিশীল হওয়া; সহযোগিতা করা; ভুল হলে স্বীকার করা; অন্যকে কষ্ট না দেওয়া; মিলেমিশে থাকা ইত্যাদি।"],
+];
+const bnv = (v) => (v === null || v === undefined || v === "" ? "" : toBnDigits(v));
+
+function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx }) {
+  const d = rep[student.id] || { terms: [[], [], []], attend: [null, null, null], finals: [], subRank: [], subHigh: [], totalAvg: null, totalFull: 0, totalHigh: 0, merit: "" };
+  const fullSum = sumBy(subjects, sb => subjectRowTotal(sb));
+  const tot = d.totalAvg === null ? null : prGrade(d.totalAvg, d.totalFull);
+  const termTotals = [0, 1, 2].map(ti => {
+    const list = (d.terms[ti] || []).filter(Boolean);
+    if (!list.length) return null;
+    return { cont: round2(sumBy(list, c => c.cont || 0)), summ: round2(sumBy(list, c => c.summ || 0)), total: round2(sumBy(list, c => c.total)) };
+  });
+  const examLabel = termIdx === "all" ? "সকল প্রান্তিক" : PR_TERM_LABELS[Number(termIdx)];
+  const qrText = [`নাম: ${student.nameBn || student.name}`, `শ্রেণি: ${cls}`, `রোল: ${student.roll}`, `পরীক্ষা: ${examLabel}`, d.totalAvg !== null ? `মোট: ${d.totalAvg}` : "", tot ? `শিখন অর্জন: ${tot.label}` : "", d.merit ? `মেধাক্রম: ${d.merit}` : ""].filter(Boolean).join(", ");
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data=${encodeURIComponent(qrText)}`;
+  const phones = Array.isArray(config.schoolPhones) ? config.schoolPhones.filter(Boolean).join(", ") : (config.schoolPhones || "");
+  const addr = config.schoolAddressBn || config.schoolAddress || "";
+  const line2 = [config.establishedYear ? `স্থাপিত- ${toBnDigits(config.establishedYear)} খ্রিঃ` : "", config.schoolEmail ? `E-mail:${config.schoolEmail}` : "", phones ? toBnDigits(phones) : ""].filter(Boolean).join(" | ");
+  const A = (ti) => d.attend[ti];
+
+  return (
+    <div className="rp-card">
+      <div className="rp-head">
+        <div className="rp-bism">বিসমিল্লাহির রহমানির রহিম</div>
+        {config.schoolLogo && <img className="rp-logo" src={config.schoolLogo} alt="" />}
+        <div className="rp-qr"><img src={qrUrl} alt="" /></div>
+        <div className="rp-school rp-blue">{config.schoolNameBn || config.schoolName || ""}</div>
+        <div className="rp-addr">{addr}<br />{line2}</div>
+        <div className="rp-title rp-blue">শিখন অগ্রগতির প্রতিবেদন</div>
+      </div>
+
+      <div className="rp-top">
+        <table className="rp-info">
+          <colgroup><col style={{ width: "24mm" }} /><col style={{ width: "4mm" }} />{[0, 1, 2, 3, 4, 5].map(i => <col key={i} style={{ width: "16mm" }} />)}</colgroup>
+          <tbody>
+            <tr><td>শিক্ষার্থীর নাম</td><td>:</td><td colSpan={6}>{student.nameBn || student.name}</td></tr>
+            <tr><td>শ্রেণি</td><td>:</td><td colSpan={2}>{cls}</td><td>রোল:</td><td>{toBnDigits(student.roll)}</td><td>শাখা:</td><td>{student.section || ""}</td></tr>
+            <tr><td>উপস্থিতি</td><td>:</td>{PR_TERM_LABELS.map(l => <td key={l} colSpan={2} style={{ textAlign: "center" }}>{l}</td>)}</tr>
+            <tr><td>মোট কার্যদিবস</td><td>:</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).totalClass) : ""}</td>)}</tr>
+            <tr><td style={{ whiteSpace: "nowrap", fontSize: "8.3pt" }}>শিক্ষার্থীর উপস্থিতি</td><td>:</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).attended) : ""}</td>)}</tr>
+          </tbody>
+        </table>
+        <table className="rp-grade">
+          <colgroup><col style={{ width: "22mm" }} /><col style={{ width: "14mm" }} /><col style={{ width: "22mm" }} /></colgroup>
+          <tbody>
+            <tr style={{ fontWeight: 800 }}><td>প্রাপ্ত নম্বর</td><td>গ্রেড</td><td>শিখন অর্জন</td></tr>
+            <tr><td>৮০%-১০০%</td><td>A</td><td>অতি উত্তম</td></tr>
+            <tr><td>৬০%-৭৯%</td><td>B</td><td>উত্তম</td></tr>
+            <tr><td>৪০%-৫৯%</td><td>C</td><td>সন্তোষজনক</td></tr>
+            <tr><td>০%-৩৯%</td><td>D</td><td>সহায়তা প্রয়োজন</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <table className="rp-sub">
+        <colgroup>
+          <col style={{ width: "34mm" }} />
+          {[...Array(9)].map((_, i) => <col key={i} style={{ width: "9.2mm" }} />)}
+          {[10, 10, 10, 10, 10, 17].map((w, i) => <col key={i} style={{ width: w + "mm" }} />)}
+        </colgroup>
+        <thead>
+          <tr><th colSpan={16} className="rp-bar rp-blue">বিষয়ভিত্তিক বিস্তারিত তথ্য</th></tr>
+          <tr style={{ height: "6.5mm" }}>
+            <th rowSpan={2} style={{ fontSize: "13pt", fontWeight: 700 }}>বিষয়</th>
+            {PR_TERM_LABELS.map(l => <th key={l} colSpan={3} style={{ fontSize: "10pt" }}>{l}</th>)}
+            <th colSpan={6} style={{ fontSize: "10pt" }}>চুড়ান্ত ফলাফল</th>
+          </tr>
+          <tr style={{ height: "17mm" }}>
+            {[0, 1, 2].map(i => (PR_LOWER_PAIR.includes(cls) ? [["ধারাবাহিক- ৫০", true], ["সামষ্টিক- ৫০", true], ["মোট- ১০০", true]] : [["ধারাবাহিক-৩০", true], ["সামষ্টিক-৭০", true], ["মোট: ১০০", false]]).map(([h, vert]) => (
+              <th key={i + h}>{vert ? <div className="pr-vert" style={{ fontSize: "7.5pt" }}>{h}</div> : <div style={{ fontSize: "7.5pt", fontWeight: 800, lineHeight: 1.2 }}>মোট:<br />১০০</div>}</th>
+            )))}
+            <th><div className="pr-vert" style={{ fontSize: "8pt" }}>সর্বোচ্চ</div></th>
+            <th style={{ fontWeight: 400 }}>গড়</th>
+            <th style={{ fontWeight: 400 }}>গ্রেড</th>
+            <th><div className="pr-vert" style={{ fontSize: "8pt" }}>অবস্থান</div></th>
+            <th><div className="pr-vert" style={{ fontSize: "8pt" }}>মেধাক্রম</div></th>
+            <th style={{ fontWeight: 400 }}>মন্তব্য</th>
+          </tr>
+        </thead>
+        <tbody>
+          {subjects.map((sb, j) => {
+            const hasS = hasSummative(sb);
+            const fin = d.finals[j];
+            const g = fin === null || fin === undefined ? null : prGrade(fin, subjectRowTotal(sb));
+            return (
+              <tr key={sb.id}>
+                <td className="rp-name">{sb.name}- {toBnDigits(subjectRowTotal(sb))}</td>
+                {[0, 1, 2].map(ti => {
+                  const c = (d.terms[ti] || [])[j];
+                  return [
+                    <td key={ti + "c"}>{c ? bnv(c.cont) : ""}</td>,
+                    <td key={ti + "s"} className={hasS ? "" : "rp-shade"}>{c && hasS ? bnv(c.summ) : ""}</td>,
+                    <td key={ti + "t"} style={{ fontWeight: 700 }}>{c ? bnv(c.total) : ""}</td>,
+                  ];
+                })}
+                <td>{fin !== null && fin !== undefined ? bnv(d.subHigh[j]) : ""}</td>
+                <td>{bnv(fin)}</td>
+                <td style={{ fontWeight: 700 }}>{g ? g.letter : ""}</td>
+                <td>{bnv(d.subRank[j])}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            );
+          })}
+          <tr style={{ fontWeight: 800 }}>
+            <td className="rp-name" style={{ textAlign: "center" }}>সর্বমোট- {toBnDigits(fullSum)}</td>
+            {[0, 1, 2].map(ti => {
+              const tt = termTotals[ti];
+              return [<td key={ti + "c"}>{tt ? bnv(tt.cont) : ""}</td>, <td key={ti + "s"}>{tt ? bnv(tt.summ) : ""}</td>, <td key={ti + "t"}>{tt ? bnv(tt.total) : ""}</td>];
+            })}
+            <td>{d.totalAvg !== null ? bnv(d.totalHigh) : ""}</td>
+            <td>{bnv(d.totalAvg)}</td>
+            <td>{tot ? tot.letter : ""}</td>
+            <td></td>
+            <td>{bnv(d.merit)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table className="rp-qual">
+        <colgroup><col style={{ width: "22mm" }} /><col style={{ width: "102mm" }} /><col style={{ width: "20mm" }} /><col style={{ width: "20mm" }} /><col style={{ width: "20mm" }} /></colgroup>
+        <thead>
+          <tr><th colSpan={5} className="rp-bar rp-blue">ব্যক্তিগত ও সামাজিক গুণাবলি</th></tr>
+          <tr style={{ height: "7mm", fontSize: "9.5pt" }}><th style={{ fontSize: "11pt" }}>গুণাবলি</th><th>বর্ণনা</th>{PR_TERM_LABELS.map(l => <th key={l}>{l}</th>)}</tr>
+        </thead>
+        <tbody>
+          {PR_QUALITIES.map(([n, desc]) => (
+            <tr key={n} style={{ height: "11.5mm" }}>
+              <td style={{ textAlign: "center", fontWeight: 700, fontSize: "11pt" }}>{n}</td>
+              <td className="rp-d">{desc}</td><td></td><td></td><td></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <table className="rp-cm">
+        <colgroup><col style={{ width: "26mm" }} /><col style={{ width: "52.67mm" }} /><col style={{ width: "52.67mm" }} /><col style={{ width: "52.67mm" }} /></colgroup>
+        <tbody>
+          <tr style={{ height: "7mm" }}><td rowSpan={2} style={{ fontSize: "9.5pt" }}>শ্রেণি শিক্ষকের<br />সার্বিক মতামত</td>{PR_TERM_LABELS.map(l => <td key={l}>{l}</td>)}</tr>
+          <tr style={{ height: "17mm" }}><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <div className="rp-sg">
+        <div><div style={{ minHeight: "5mm", fontWeight: 600, fontSize: "9pt" }}>{student.responsibleTeacher || ""}</div><div className="rp-line"></div>শ্রেণি শিক্ষক</div>
+        <div><div style={{ minHeight: "5mm" }}></div><div className="rp-line"></div>অভিভাবক</div>
+        <div><div style={{ minHeight: "5mm", fontWeight: 600, fontSize: "9pt" }}>{config.principalName || ""}</div><div className="rp-line"></div>প্রধান শিক্ষক</div>
+      </div>
+    </div>
+  );
+}
+
+function ProgressReportTab({ data, config }) {
+  const students = data.students || [];
+  const promotions = data.promotions || [];
+  const classHistories = data.classHistories || [];
+  const subjectGroups = data.subjects || [];
+  const marksRows = data.marks || [];
+  const progressRows = data.progress || [];
+  const attendanceRows = data.attendance || [];
+  const REPORT_CLASSES = [PR_CLASS, ...PR_UPPER_CLASSES];
+
+  const [mode, setMode] = useState("single");      // single | class
+  const [query, setQuery] = useState("");
+  const [pickedId, setPickedId] = useState("");
+  const [className, setClassName] = useState(PR_CLASS);
+  const [examSel, setExamSel] = useState("all");
+  const [year, setYear] = useState(String(CURRENT_YEAR));
+
+  const progressIndex = {};
+  progressRows.forEach(r => { if (r.className === PR_CLASS) progressIndex[`${r.month}|${r.year}|${r.studentId}`] = r; });
+  const studentsOf = (cls) => studentsInClassYear(students, promotions, classHistories, cls, year);
+
+  // Which (student, class) pairs could be shown?
+  const pool = REPORT_CLASSES.flatMap(cls => studentsOf(cls).map(s => ({ s, cls })));
+  const q = query.trim().toLowerCase();
+  const matches = q ? pool.filter(({ s }) => [s.studentId, s.name, s.nameBn].some(v => String(v || "").toLowerCase().includes(q))) : [];
+  const single = matches.length === 1 ? matches[0] : matches.find(m => m.s.id === pickedId) || null;
+  const toShow = mode === "single" ? (single ? [single] : []) : (REPORT_CLASSES.includes(className) ? studentsOf(className).map(s => ({ s, cls: className })) : []);
+
+  // Ranks / highest marks need every student of the class, so build each needed class once.
+  const reports = {};
+  [...new Set(toShow.map(x => x.cls))].forEach(cls => {
+    if (PR_UPPER_CLASSES.includes(cls)) {
+      const subjects = getClassSubjects(subjectGroups, cls, year);
+      reports[cls] = { subjects, rep: buildUpperReports(cls, year, studentsOf(cls), subjects, marksRows, attendanceRows, examSel) };
+    }
+  });
+  const prePrimarySubjects = getClassSubjects(subjectGroups, PR_CLASS, year);
+  const allPre = toShow.length > 0 && toShow.every(x => x.cls === PR_CLASS);
+
+  const termSelect = (
+    <Field label={mode === "single" ? "প্রান্তিক" : "পরীক্ষার নাম"}>
+      <select value={examSel} onChange={(e) => setExamSel(e.target.value)}><option value="all">সকল প্রান্তিক</option>{PR_TERM_LABELS.map((l, i) => <option key={l} value={i}>{l}</option>)}</select>
+    </Field>
+  );
+
+  return (
+    <div>
+      <div className="no-print" style={{ marginBottom: 14 }}>
+        <div className="seg" style={{ display: "inline-flex", gap: 8, marginBottom: 12 }}>
+          <button className={`btn btn-sm ${mode === "single" ? "btn-primary" : ""}`} onClick={() => setMode("single")}>একক (আইডি/নাম)</button>
+          <button className={`btn btn-sm ${mode === "class" ? "btn-primary" : ""}`} onClick={() => setMode("class")}>শ্রেণি ভিত্তিক</button>
+        </div>
+        {mode === "single" ? (
+          <div className="form-grid cols-3">
+            <Field label="আইডি / নাম"><input type="text" placeholder="শিক্ষার্থীর আইডি বা নাম লিখুন" value={query} onChange={(e) => { setQuery(e.target.value); setPickedId(""); }} /></Field>
+            <Field label="বছর"><input type="number" value={year} onChange={(e) => setYear(e.target.value)} /></Field>
+            {termSelect}
+          </div>
+        ) : (
+          <div className="form-grid cols-3">
+            <Field label="শ্রেণি"><select value={className} onChange={(e) => setClassName(e.target.value)}>{CLASSES.map(c => <option key={c} value={c}>{c}</option>)}</select></Field>
+            {termSelect}
+            <Field label="বছর"><input type="number" value={year} onChange={(e) => setYear(e.target.value)} /></Field>
+          </div>
+        )}
+        {mode === "single" && matches.length > 1 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+            {matches.map(({ s, cls }) => <button key={s.id} className={`btn btn-sm ${pickedId === s.id ? "btn-primary" : ""}`} onClick={() => setPickedId(s.id)}>{s.nameBn || s.name} — {cls}, রোল {s.roll} ({s.studentId})</button>)}
+          </div>
+        )}
+        {toShow.length > 0 && <div style={{ marginTop: 12 }}><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print{toShow.length > 1 ? ` (${toShow.length})` : ""}</button></div>}
+      </div>
+
+      {mode === "single" && !q ? (
+        <EmptyState title="শিক্ষার্থীর আইডি বা নাম লিখে সার্চ করুন" sub="প্রাক প্রাথমিক থেকে ৫ম শ্রেণির শিক্ষার্থীর প্রোগ্রেস রিপোর্ট এখানে আসবে।" />
+      ) : mode === "single" && matches.length === 0 ? (
+        <EmptyState title="এই বছরে কোনো শিক্ষার্থী পাওয়া যায়নি" sub="আইডি/নাম ও বছর যাচাই করুন।" />
+      ) : mode === "single" && !single ? (
+        <EmptyState title="একাধিক শিক্ষার্থী পাওয়া গেছে" sub="উপরের তালিকা থেকে একজনকে বেছে নিন।" />
+      ) : mode === "class" && !REPORT_CLASSES.includes(className) ? (
+        <EmptyState title="এই শ্রেণির প্রোগ্রেস রিপোর্ট ফরমেট এখনো যুক্ত করা হয়নি" sub="বর্তমানে প্রাক প্রাথমিক, ১ম ও ২য় শ্রেণির প্রোগ্রেস রিপোর্ট আছে।" />
+      ) : toShow.length === 0 ? (
+        <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী নেই" sub="Students → Promotion / Class History দেখুন।" />
+      ) : toShow.some(x => PR_UPPER_CLASSES.includes(x.cls) && reports[x.cls].subjects.length === 0) ? (
+        <EmptyState title="এই শ্রেণির বিষয় সেটআপ করা হয়নি" sub="Settings → Subject Setup থেকে এই বছরের বিষয় যুক্ত করুন।" />
+      ) : (
+        <div className={`pr-scroll ${allPre ? "print-landscape" : ""}`}>
+          {toShow.map(({ s, cls }) => cls === PR_CLASS
+            ? <PrePrimaryProgressCard key={s.id} student={s} config={config} year={year} progressIndex={progressIndex} marksRows={marksRows} subjects={prePrimarySubjects} termIdx={examSel} />
+            : <UpperProgressCard key={s.id} student={s} cls={cls} config={config} year={year} subjects={reports[cls].subjects} rep={reports[cls].rep} termIdx={examSel} />)}
+        </div>
       )}
     </div>
   );
@@ -9004,6 +9451,7 @@ function loadLang() { try { return localStorage.getItem(LANG_KEY) === "bn" ? "bn
 
 // [English, Bengali] pairs (used both ways).
 const I18N_PAIRS = [
+  ["Progress Report","প্রোগ্রেস রিপোর্ট"],
   ["Progress Evaluation","অগ্রগতি মূল্যায়ন"],
   ["Entry","এন্ট্রি"],
   ["General Settings","সাধারণ সেটিংস"],
@@ -9278,7 +9726,7 @@ const NAV_GROUPS = [
     ]},
     { key: "result", label: "Result", icon: "result", subitems: [
       { key: "result", label: "Result" },
-      { key: "marksheet", label: "Marksheet" },
+      { key: "progressReport", label: "Progress Report" },
     ]},
   ]},
   { label: "Money", items: [
