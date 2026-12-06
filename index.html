@@ -1270,7 +1270,7 @@ tbody tr:last-child td{border-bottom:none;}
   white-space:nowrap;width:100%;display:block;overflow:hidden;
   max-width:100%;
 }
-.id-card-physical .icp-head .icp-address{font-size:6pt;opacity:0.75;margin-top:1px;}
+.id-card-physical .icp-head .icp-address{font-size:6pt;opacity:0.75;margin-top:1px;display:block;width:100%;white-space:nowrap;overflow:hidden;}
 .id-card-physical .icp-head .icp-doctype{font-family:'Fraunces',serif;font-size:10.5pt;font-weight:600;margin-top:1px;}
 .id-card-physical .icp-watermark{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -1585,7 +1585,7 @@ function IconWrap({ name, ...rest }) {
    DATA STORE — central hook wrapping Google Sheets as DB
    Collections: students, teachers, finance, fees, committee, seatplans
    ========================================================= */
-const COLLECTIONS = ["students", "teachers", "finance", "fees", "committee", "notices", "seatplans", "invoices", "salaryInvoices", "promotions", "classHistories", "activations", "subjects", "marks", "attendance", "deletedStudents", "certificates"];
+const COLLECTIONS = ["students", "teachers", "finance", "fees", "committee", "notices", "seatplans", "invoices", "salaryInvoices", "promotions", "classHistories", "activations", "subjects", "marks", "attendance", "deletedStudents", "certificates", "progress"];
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1609,7 +1609,7 @@ function saveCachedData(sheetsUrl, data) {
   try { localStorage.setItem(DATA_CACHE_PREFIX + sheetsUrl, JSON.stringify(data)); } catch (e) {}
 }
 
-const EMPTY_STORE_DATA = { students: [], teachers: [], finance: [], fees: [], committee: [], notices: [], seatplans: [], invoices: [], salaryInvoices: [], promotions: [], classHistories: [], activations: [], subjects: [], marks: [], attendance: [], deletedStudents: [], certificates: [] };
+const EMPTY_STORE_DATA = { students: [], teachers: [], finance: [], fees: [], committee: [], notices: [], seatplans: [], invoices: [], salaryInvoices: [], promotions: [], classHistories: [], activations: [], subjects: [], marks: [], attendance: [], deletedStudents: [], certificates: [], progress: [] };
 
 function useDataStore(config) {
   const cached = loadCachedData(config.sheetsUrl);
@@ -1714,6 +1714,7 @@ const SHEET_MAP = {
   attendance: "Attendance",
   deletedStudents: "DeletedStudents",
   certificates: "Certificates",
+  progress: "ProgressEval",
 };
 
 /* =========================================================
@@ -3103,8 +3104,8 @@ const emptyStudent = (existingStudents, config) => {
     photoUrl: "", status: "Active",
     // Admission form (PDF layout) fields
     nameBn: "", religion: "", nationality: "বাংলাদেশি",
-    fatherNameEn: "", fatherNid: "", fatherPhone: "", fatherOccupation: "",
-    motherNameEn: "", motherNid: "", motherPhone: "", motherOccupation: "",
+    fatherNameEn: "", fatherNid: "", fatherPhone: "", fatherOccupation: "", fatherMbType: "", fatherMbOther: "", fatherMbNo: "",
+    motherNameEn: "", motherNid: "", motherPhone: "", motherOccupation: "", motherMbType: "", motherMbOther: "", motherMbNo: "",
     siblings: "", previousResult: "", heightCm: "", weightKg: "",
     visionStatus: "", hearingStatus: "", disability: "", disabilityDetails: "",
     thalassemia: "", chronicDisease: "", chronicDetails: "", allergy: "", epilepsy: "",
@@ -3259,7 +3260,7 @@ function StudentsModule({ data, save, remove, config, initialTab, lang }) {
       )}
 
       {editing && (
-        <StudentFormModal student={editing} students={students} onClose={() => setEditing(null)} onSave={handleSave} config={config} />
+        <StudentFormModal student={editing} students={students} teachers={data.teachers || []} onClose={() => setEditing(null)} onSave={handleSave} config={config} />
       )}
       {printStudent && <AdmissionFormPrintModal student={printStudent} config={config} onClose={() => setPrintStudent(null)} />}
     </div>
@@ -3368,6 +3369,15 @@ function StudentAgeModal({ students, promotions, config, onClose }) {
 
 // "All Admission" table: one column for every field of the admission form. Each column has a
 // key so the Print List dialog can choose exactly which columns go to paper.
+const MB_OPTIONS = ["বিকাশ", "নগদ", "রকেট", "অন্যান্য"];
+const ADM_RELIGIONS = ["ইসলাম", "হিন্দু", "বৌদ্ধ", "খ্রিস্টান"];
+// "বিকাশ: 01XXXXXXXXX" — for "অন্যান্য" the typed service name is shown instead.
+function mbText(s, prefix) {
+  const ty = s[prefix + "MbType"], no = s[prefix + "MbNo"];
+  if (!ty && !no) return "";
+  const name = ty === "অন্যান্য" ? (s[prefix + "MbOther"] || "অন্যান্য") : ty;
+  return [name, no].filter(Boolean).join(": ");
+}
 const STU_GENDER_BN = { Male: "ছেলে", Female: "মেয়ে", Other: "অন্যান্য" };
 const stuV = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
 function stuAddrPlain(s, prefix) {
@@ -3400,11 +3410,13 @@ const STU_COLS_DEF = [
   { key: "fatherNid", label: "পিতার এনআইডি", render: ({ s }) => stuV(s.fatherNid) },
   { key: "fatherPhone", label: "পিতার মোবাইল", render: ({ s }) => stuV(s.fatherPhone) },
   { key: "fatherOccupation", label: "পিতার পেশা", render: ({ s }) => stuV(s.fatherOccupation) },
+  { key: "fatherMb", label: "পিতার মোবাইল ব্যাংকিং", render: ({ s }) => stuV(mbText(s, "father")) },
   { key: "motherName", label: "মাতার নাম (বাংলা)", render: ({ s }) => stuV(s.motherName) },
   { key: "motherNameEn", label: "মাতার নাম (ইংরেজি)", render: ({ s }) => stuV(s.motherNameEn) },
   { key: "motherNid", label: "মাতার এনআইডি", render: ({ s }) => stuV(s.motherNid) },
   { key: "motherPhone", label: "মাতার মোবাইল", render: ({ s }) => stuV(s.motherPhone) },
   { key: "motherOccupation", label: "মাতার পেশা", render: ({ s }) => stuV(s.motherOccupation) },
+  { key: "motherMb", label: "মাতার মোবাইল ব্যাংকিং", render: ({ s }) => stuV(mbText(s, "mother")) },
   { key: "mobile", label: "মোবাইল নং", render: ({ s }) => stuV(s.guardianPhone || s.fatherPhone || s.motherPhone) },
   { key: "guardianName", label: "অভিভাবকের নাম", render: ({ s }) => stuV(s.guardianName) },
   { key: "guardianPhone", label: "অভিভাবকের মোবাইল", render: ({ s }) => stuV(s.guardianPhone) },
@@ -4859,7 +4871,7 @@ function admAge(dob, asOf) {
   return { y: toBnDigits(Math.floor(months / 12)), m: toBnDigits(months % 12) };
 }
 // গ্রাম / ডাকঘর / উপজেলা / জেলা — এই চারটির লেবেল ছাপা হবে না (শুধু মান ছাপা হবে); বাকিগুলোর লেবেল আগের মতোই থাকবে।
-const ADM_ADDR_LABEL = { co: "C/O", village: "", union: "ইউনিয়ন", ward: "ওয়ার্ড", po: "", upazila: "", district: "" };
+const ADM_ADDR_LABEL = { co: "প্রযত্নে/ C/O", village: "", union: "ইউনিয়ন", ward: "ওয়ার্ড", po: "", upazila: "", district: "" };
 function admAddrLine(s, prefix) {
   return ADDRESS_FIELDS.map(f => s[addrKey(prefix, f)] && (ADM_ADDR_LABEL[f] ? `${ADM_ADDR_LABEL[f]}: ${s[addrKey(prefix, f)]}` : s[addrKey(prefix, f)])).filter(Boolean).join(", ");
 }
@@ -4953,8 +4965,10 @@ function AdmissionFormPrint({ student, config }) {
         <AdmSec no="২" bn="পারিবারিক তথ্য" en="Family Information" />
         <div className="ar"><AdmL label="পিতার নাম (বাংলা)" value={s.fatherName} /><AdmL label="পিতার নাম (ইংরেজি)" value={s.fatherNameEn} /></div>
         <div className="ar"><AdmL label="পিতার এনআইডি নম্বর" value={toBnDigits(s.fatherNid)} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.fatherPhone)} /><AdmL label="পিতার পেশা" value={s.fatherOccupation} /></div>
+        <div className="ar"><AdmL label="মোবাইল ব্যাংকিং তথ্য (বিকাশ/নগদ/রকেট/অন্যান্য)" value={toBnDigits(mbText(s, "father"))} /></div>
         <div className="ar"><AdmL label="মাতার নাম (বাংলা)" value={s.motherName} /><AdmL label="মাতার নাম (ইংরেজি)" value={s.motherNameEn} /></div>
         <div className="ar"><AdmL label="মাতার এনআইডি নম্বর" value={toBnDigits(s.motherNid)} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.motherPhone)} /><AdmL label="মাতার পেশা" value={s.motherOccupation} /></div>
+        <div className="ar"><AdmL label="মোবাইল ব্যাংকিং তথ্য (বিকাশ/নগদ/রকেট/অন্যান্য)" value={toBnDigits(mbText(s, "mother"))} /></div>
         <div className="ar"><AdmL label="অভিভাবকের নাম (যদি প্রযোজ্য)" value={s.guardianName} /><AdmL label="মোবাইল নম্বর" value={toBnDigits(s.guardianPhone)} /><AdmL label="ভাইবোনের সংখ্যা" value={toBnDigits(s.siblings)} f={0.7} /></div>
         <div className="ar"><AdmL label="শিক্ষার্থীর বর্তমান ঠিকানা" value={admAddrLine(s, "present")} fit /></div>
         <div className="ar"><AdmL label="শিক্ষার্থীর স্থায়ী ঠিকানা" value={admAddrLine(s, "permanent")} fit /></div>
@@ -5038,7 +5052,7 @@ function AdmissionFormPrintModal({ student, config, onClose }) {
   );
 }
 
-function StudentFormModal({ student, students, onClose, onSave, config }) {
+function StudentFormModal({ student, students, teachers, onClose, onSave, config }) {
   // Defensive normalization: a date-like field can come back from the sheet as a full
   // ISO datetime (or even a native Date once JSON-serialized) instead of the plain
   // "YYYY-MM-DD" a date input needs — trim it so Admission Date/DOB never show blank.
@@ -5165,7 +5179,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="বয়স" hint="অটো"><input type="text" value={(() => { const a = admAge(form.dob, form.admissionDate); return a.y === "" ? "" : `${a.y} বছর ${a.m} মাস`; })()} readOnly /></Field>
             <Field label="জন্ম নিবন্ধন নম্বর"><input type="text" value={form.nidOrBirthNo || ""} onChange={set("nidOrBirthNo")} /></Field>
             <Field label="লিঙ্গ">{radio("gender", [["Male", "ছেলে"], ["Female", "মেয়ে"], ["Other", "অন্যান্য"]])}</Field>
-            <Field label="ধর্ম"><input type="text" value={form.religion || ""} onChange={set("religion")} /></Field>
+            <Field label="ধর্ম"><select value={form.religion || ""} onChange={set("religion")}><option value="">—</option>{[...ADM_RELIGIONS, ...(form.religion && !ADM_RELIGIONS.includes(form.religion) ? [form.religion] : [])].map(r => <option key={r} value={r}>{r}</option>)}</select></Field>
             <Field label="জাতীয়তা"><input type="text" value={form.nationality || ""} onChange={set("nationality")} /></Field>
           </div>
         </div>
@@ -5179,6 +5193,13 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="পিতার এনআইডি নম্বর"><input type="text" value={form.fatherNid || ""} onChange={set("fatherNid")} /></Field>
             <Field label="পিতার মোবাইল নম্বর"><input type="tel" value={form.fatherPhone || ""} onChange={set("fatherPhone")} /></Field>
             <Field label="পিতার পেশা"><input type="text" value={form.fatherOccupation || ""} onChange={set("fatherOccupation")} /></Field>
+            <Field label="মোবাইল ব্যাংকিং তথ্য" hint="যেকোনো একটি সিলেক্ট করে নম্বর লিখুন">
+              {radio("fatherMbType", MB_OPTIONS.map(o => [o, o]))}
+              <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+                {form.fatherMbType === "অন্যান্য" && <input type="text" placeholder="অন্যান্য (লিখুন)" value={form.fatherMbOther || ""} onChange={set("fatherMbOther")} style={{ flex: "1 1 140px" }} />}
+                <input type="tel" placeholder="নম্বর লিখুন" value={form.fatherMbNo || ""} onChange={set("fatherMbNo")} style={{ flex: "1 1 160px" }} />
+              </div>
+            </Field>
           </div>
           <div className="adm-sub mt">মাতার তথ্য <span>(Mother)</span></div>
           <div className="form-grid">
@@ -5187,6 +5208,13 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <Field label="মাতার এনআইডি নম্বর"><input type="text" value={form.motherNid || ""} onChange={set("motherNid")} /></Field>
             <Field label="মাতার মোবাইল নম্বর"><input type="tel" value={form.motherPhone || ""} onChange={set("motherPhone")} /></Field>
             <Field label="মাতার পেশা"><input type="text" value={form.motherOccupation || ""} onChange={set("motherOccupation")} /></Field>
+            <Field label="মোবাইল ব্যাংকিং তথ্য" hint="যেকোনো একটি সিলেক্ট করে নম্বর লিখুন">
+              {radio("motherMbType", MB_OPTIONS.map(o => [o, o]))}
+              <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+                {form.motherMbType === "অন্যান্য" && <input type="text" placeholder="অন্যান্য (লিখুন)" value={form.motherMbOther || ""} onChange={set("motherMbOther")} style={{ flex: "1 1 140px" }} />}
+                <input type="tel" placeholder="নম্বর লিখুন" value={form.motherMbNo || ""} onChange={set("motherMbNo")} style={{ flex: "1 1 160px" }} />
+              </div>
+            </Field>
           </div>
           <div className="adm-sub mt">অভিভাবক ও অন্যান্য <span>(Guardian &amp; Others)</span></div>
           <div className="form-grid">
@@ -5199,7 +5227,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
         <div className="adm-sec-body">
           <div className="adm-sub">শিক্ষার্থীর বর্তমান ঠিকানা <span>(Present Address)</span></div>
           <div className="form-grid cols-3">
-            <Field label="C/O"><input type="text" value={form.presentCo} onChange={(e) => handlePresentChange("co", e.target.value)} /></Field>
+            <Field label="প্রযত্নে/ C/O"><input type="text" value={form.presentCo} onChange={(e) => handlePresentChange("co", e.target.value)} /></Field>
             <Field label="গ্রাম"><input type="text" value={form.presentVillage} onChange={(e) => handlePresentChange("village", e.target.value)} /></Field>
             <Field label="ইউনিয়ন"><input type="text" value={form.presentUnion} onChange={(e) => handlePresentChange("union", e.target.value)} /></Field>
             <Field label="ওয়ার্ড"><input type="text" value={form.presentWard} onChange={(e) => handlePresentChange("ward", e.target.value)} /></Field>
@@ -5214,7 +5242,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
             <label className="adm-same"><input type="checkbox" checked={!!form.sameAsPresent} onChange={toggleSameAddress} /> বর্তমান ঠিকানার মতোই</label>
           </div>
           <div className="form-grid cols-3">
-            <Field label="C/O"><input type="text" value={form.permanentCo} onChange={(e) => handlePermanentChange("co", e.target.value)} disabled={form.sameAsPresent} /></Field>
+            <Field label="প্রযত্নে/ C/O"><input type="text" value={form.permanentCo} onChange={(e) => handlePermanentChange("co", e.target.value)} disabled={form.sameAsPresent} /></Field>
             <Field label="গ্রাম"><input type="text" value={form.permanentVillage} onChange={(e) => handlePermanentChange("village", e.target.value)} disabled={form.sameAsPresent} /></Field>
             <Field label="ইউনিয়ন"><input type="text" value={form.permanentUnion} onChange={(e) => handlePermanentChange("union", e.target.value)} disabled={form.sameAsPresent} /></Field>
             <Field label="ওয়ার্ড"><input type="text" value={form.permanentWard} onChange={(e) => handlePermanentChange("ward", e.target.value)} disabled={form.sameAsPresent} /></Field>
@@ -5228,7 +5256,7 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
         <div className="adm-sec-body">
           <div className="form-grid cols-3">
             <Field label="পূর্ববর্তী বিদ্যালয়ের নাম (যদি থাকে)"><input type="text" value={form.previousInstitute || ""} onChange={set("previousInstitute")} /></Field>
-            <Field label="শ্রেণি"><input type="text" value={form.previousClass || ""} onChange={set("previousClass")} /></Field>
+            <Field label="শ্রেণি"><select value={form.previousClass || ""} onChange={set("previousClass")}><option value="">—</option>{[...CLASSES, ...(form.previousClass && !CLASSES.includes(form.previousClass) ? [form.previousClass] : [])].map(c => <option key={c} value={c}>{c}</option>)}</select></Field>
             <Field label="পূর্ববর্তী শ্রেণির ফলাফল"><input type="text" value={form.previousResult || ""} onChange={set("previousResult")} /></Field>
           </div>
         </div>
@@ -5297,7 +5325,10 @@ function StudentFormModal({ student, students, onClose, onSave, config }) {
           <div className="form-grid">
             <Field label="ভর্তি নম্বর" hint="অটো"><input type="text" value={form.studentId} readOnly style={{ fontWeight: 700 }} className="mono" /></Field>
             <Field label="ভর্তি তারিখ"><input type="date" value={(form.admissionDate || "").slice(0, 10)} onChange={set("admissionDate")} /></Field>
-            <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><input type="text" value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")} /></Field>
+            <Field label="দায়িত্বপ্রাপ্ত শিক্ষকের নাম"><select value={form.responsibleTeacher || ""} onChange={set("responsibleTeacher")}><option value="">—</option>{(() => {
+              const names = (teachers || []).filter(tc => String(tc.status || "").toLowerCase() !== "resigned").map(tc => tc.nameBn || tc.name).filter(Boolean);
+              return [...names, ...(form.responsibleTeacher && !names.includes(form.responsibleTeacher) ? [form.responsibleTeacher] : [])].map(n => <option key={n} value={n}>{n}</option>);
+            })()}</select></Field>
             <Field label="ফর্ম নং" hint="অটো"><input type="text" value={form.admissionFormNo || ""} readOnly className="mono" /></Field>
             <Field label="রোল নম্বর" hint={!form.id ? "ক্লাস অনুযায়ী অটো" : ""}><input type="text" value={form.roll} onChange={set("roll")} /></Field>
             <Field label="অবস্থা"><select value={form.status} onChange={set("status")}><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option><option value="Graduated">উত্তীর্ণ</option></select></Field>
@@ -5392,7 +5423,7 @@ function StudentIdCardPhysical({ student, config }) {
       {config.schoolLogo && <img className="icp-watermark" src={config.schoolLogo} alt="" />}
       <div className="icp-head">
         <AutoFitLine className="icp-school" text={config.schoolName || "School Name"} />
-        {config.schoolAddress && <div className="icp-address">{config.schoolAddress}</div>}
+        {config.schoolAddress && <AdmFitVal cls="icp-address" min={3}>{config.schoolAddress}</AdmFitVal>}
         <div className="icp-doctype">Student Identity Card</div>
       </div>
       <div className="icp-photo">
@@ -5403,7 +5434,6 @@ function StudentIdCardPhysical({ student, config }) {
         <FieldRow name="ID No" value={student.studentId || "—"} />
         <FieldRow name="Roll" value={student.roll || "—"} />
         <FieldRow name="Class" value={student.className || "—"} />
-        <FieldRow name="Section" value={student.section || "—"} />
         <FieldRow name="Session" value={student.session || "—"} />
       </div>
       <div className="icp-perch-row">
@@ -5539,7 +5569,7 @@ function CardTypeFlow({ type, students, promotions, config, onBack }) {
     || str(s.studentId).toLowerCase().includes(query.toLowerCase())
   ).slice(0, 20) : [];
 
-  const classList = liveStudents.filter(s => s.className === classFilter && (!sectionFilter || s.section === sectionFilter));
+  const classList = liveStudents.filter(s => s.className === classFilter && (type === "id" || !sectionFilter || s.section === sectionFilter));
 
   function handlePrint() { window.print(); }
 
@@ -5596,10 +5626,10 @@ function CardTypeFlow({ type, students, promotions, config, onBack }) {
               <select className="filter-select" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
                 {CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select className="filter-select" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
+              {type !== "id" && <select className="filter-select" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
                 <option value="">All Sections</option>
                 {SECTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
+              </select>}
             </div>
           )}
 
@@ -6101,7 +6131,7 @@ function TeacherFormModal({ teacher, onClose, onSave, config, teacherFeeRules })
       <div className="card" style={{ marginTop: 16, background: "var(--paper)" }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--slate)", marginBottom: 8 }}>Salary (auto from Teacher Fee Scale — {form.designation}{scaleYear ? `, ${scaleYear}` : ""})</div>
         {scaleBreakdown.length === 0 ? (
-          <div style={{ fontSize: 12.5, color: "var(--slate-soft)" }}>No fee scale set for this designation yet. Add one in Master Fee → Teacher Fee Scale to auto-calculate salary.</div>
+          <div style={{ fontSize: 12.5, color: "var(--slate-soft)" }}>No fee scale set for this designation yet. Add one in Settings → Teacher Fee Setup to auto-calculate salary.</div>
         ) : (
           <>
             {scaleBreakdown.map(r => <FieldRow key={r.head} name={r.head} value={"৳" + money(r.charged)} />)}
@@ -6487,7 +6517,7 @@ function TeacherInvoiceModal({ teachers, salaryInvoices, initialTeacher, config,
           </div>
 
           {breakdown.length === 0 ? (
-            <EmptyState title="No fee scale set for this designation" sub={`Add salary components for ${selected.designation} in Master Fee → Teacher Fee Scale.`} />
+            <EmptyState title="No fee scale set for this designation" sub={`Add salary components for ${selected.designation} in Settings → Teacher Fee Setup.`} />
           ) : (
             <div className="table-wrap">
               <table style={{ width: "100%", marginBottom: 16 }}>
@@ -7349,7 +7379,7 @@ function FeeGroupModal({ group, onClose, onSave }) {
   }
 
   return (
-    <Modal title={form.kind === "class" ? "Class Fee" : "Teacher Fee Scale"} onClose={onClose} size="lg"
+    <Modal title={form.kind === "class" ? "Class Fee" : "Teacher Fee Setup"} onClose={onClose} size="lg"
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={() => onSave(form)}>Save All</button></>}>
       <div className="form-grid" style={{ marginBottom: 16 }}>
         <Field label="Year" hint="fees can differ year to year"><input type="number" value={form.year} onChange={set("year")} placeholder={String(CURRENT_YEAR)} /></Field>
@@ -7649,7 +7679,7 @@ function NoticeFormModal({ notice, config, onClose, onSave }) {
    RESULT MODULE — Subject Setup, Marks Entry, Result, Marksheet
    ========================================================= */
 function ResultModule({ data, save, remove, config, initialTab }) {
-  const [tab, setTab] = useState(initialTab || "subjects");
+  const [tab, setTab] = useState(initialTab || "result");
   useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
   return (
@@ -7657,6 +7687,7 @@ function ResultModule({ data, save, remove, config, initialTab }) {
       {tab === "subjects" && <SubjectSetupTab data={data} save={save} remove={remove} config={config} />}
       {tab === "marksEntry" && <MarksEntryTab data={data} save={save} config={config} />}
       {tab === "attendance" && <AttendanceTab data={data} save={save} config={config} />}
+      {tab === "progress" && <ProgressEvalTab data={data} save={save} config={config} />}
       {tab === "result" && <ResultTab data={data} config={config} />}
       {tab === "marksheet" && <MarksheetTab data={data} config={config} />}
     </div>
@@ -8134,6 +8165,143 @@ function AttendanceTab({ data, save, config }) {
           </div>
           <button className="btn btn-primary" onClick={handleSaveAll} disabled={saving}>{saving ? "Saving…" : "Save All Attendance"}</button>
         </>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Progress Evaluation (অগ্রগতি মূল্যায়ন) ---------- */
+// One form FORMAT per class. Each criterion is rated "ক" (ভালো) or "খ" (উন্নতির প্রয়োজন).
+// To add the format of another class, add one more entry below keyed by the class name used in CLASSES.
+const PROGRESS_GRADES = [["ক", "ভালো"], ["খ", "উন্নতির প্রয়োজন"]];
+const PROGRESS_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const PROGRESS_FORMATS = {
+  "প্রাক প্রাথমিক": [
+    { key: "attend", label: "নিয়মিত বিদ্যালয়ে উপস্থিতি" },
+    { key: "c1", label: "শরীরের বিভিন্ন অঙ্গ ব্যবহার করে ব্যায়াম, খেলাধুলা ও দৈনন্দিন বিভিন্ন কর্মকাণ্ডে সাবলীল অংশগ্রহণে করে" },
+    { key: "c2", label: "দৈনন্দিন জীবনে স্বাস্থ্যবিধি অনুশীলন করে" },
+    { key: "c3", label: "বিপদের উৎসসমূহ চিহ্নিত করে নিরাপদ ও ঝুঁকিমুক্ত থাকার অনুশীলন করে" },
+    { key: "c4", label: "পারিবারিক ও সামাজিক রীতীনিতি ও জাতীয় ঐতিহ্যের প্রতি শ্রদ্ধাশীল আচরণ প্রদর্শন করে" },
+    { key: "c5", label: "বিভিন্ন উপায়ে ভাব গ্রহণ ও প্রকাশ করতে পারে" },
+    { key: "c6", label: "তুলনা, অবস্থান, আকার আকৃতি ও পরিমাপের ধারনা অর্জন করে তা প্রয়োগ করতে পারে" },
+    { key: "c7", label: "দৈনন্দিন জীবনে বিভিন্ন প্রাকৃতিক ঘটনাসমূহ পর্যবেক্ষণ করে সে অনুযায়ী কাজ বা সাড়া প্রদান করে" },
+    { key: "c8", label: "দৈনন্দিন ব্যবহার্য প্রযুক্তির নাম বলতে পারে" },
+    { key: "c9", label: "বিদ্যালয়ের শ্রেণিকক্ষের জিনিসপত্র যত্নের সাথে ব্যবহার করতে পারে" },
+    { key: "c10", label: "পরিস্থিতি অনুযায়ী পরিবারের সদস্য ও বন্ধুদের সাথে আবেগ প্রকাশ করতে পারে" },
+    { key: "c11", label: "সহজলভ্য বিভিন্ন উপাদান দিয়ে বিভিন্ন খেলনা তৈরী করতে পারে" },
+  ],
+};
+
+function ProgressEvalTab({ data, save, config }) {
+  const students = data.students || [];
+  const promotions = data.promotions || [];
+  const classHistories = data.classHistories || [];
+  const savedRows = data.progress || [];
+  const toast = useToast();
+
+  const [formOpen, setFormOpen] = useState(false);   // the form shows on click, hides on the next click
+  const [className, setClassName] = useState("");
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [grid, setGrid] = useState({});               // { studentId: { attend: "ক", c1: "খ", … } }
+  const [saving, setSaving] = useState(false);
+
+  const format = PROGRESS_FORMATS[className] || null;
+  const classStudents = studentsInClassYear(students, promotions, classHistories, className, year);
+  const ready = className && month && year;
+  const savedKey = savedRows.length;
+
+  // Load whatever was already saved for this class + month + year.
+  useEffect(() => {
+    if (!ready || !format) { setGrid({}); return; }
+    const next = {};
+    classStudents.forEach(s => {
+      const row = savedRows.find(r => r.className === className && r.month === month && String(r.year) === String(year) && r.studentId === s.id);
+      const vals = {};
+      format.forEach(f => { vals[f.key] = (row && row[f.key]) || ""; });
+      next[s.id] = vals;
+    });
+    setGrid(next);
+  }, [className, month, year, savedKey, classStudents.length]);
+
+  const setCell = (sid, key, val) => setGrid(g => ({ ...g, [sid]: { ...(g[sid] || {}), [key]: val } }));
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      for (const s of classStudents) {
+        const existing = savedRows.find(r => r.className === className && r.month === month && String(r.year) === String(year) && r.studentId === s.id);
+        await save("progress", {
+          id: existing ? existing.id : null,
+          className, month, year, studentId: s.id,
+          studentCode: s.studentId, studentName: s.nameBn || s.name, roll: s.roll,
+          ...(grid[s.id] || {}),
+        });
+      }
+      toast && toast("অগ্রগতি মূল্যায়ন সংরক্ষিত হয়েছে", "success");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div>
+      <div className="no-print" style={{ marginBottom: 14 }}>
+        <button className="btn btn-primary" onClick={() => setFormOpen(o => !o)}>{formOpen ? "ফরম বন্ধ করুন" : "অগ্রগতি মূল্যায়ন ফরম"}</button>
+      </div>
+
+      {formOpen && (
+        <div className="card">
+          <div className="form-grid cols-3" style={{ marginBottom: 16 }}>
+            <Field label="শ্রেণি"><select value={className} onChange={(e) => setClassName(e.target.value)}><option value="">শ্রেণি নির্বাচন করুন</option>{CLASSES.map(c => <option key={c} value={c}>{c}</option>)}</select></Field>
+            <Field label="মাস"><select value={month} onChange={(e) => setMonth(e.target.value)}><option value="">মাস নির্বাচন করুন</option>{PROGRESS_MONTHS.map(m => <option key={m} value={m}>{m}</option>)}</select></Field>
+            <Field label="বছর"><input type="number" value={year} onChange={(e) => setYear(e.target.value)} /></Field>
+          </div>
+
+          {!ready ? (
+            <EmptyState title="শ্রেণি, মাস ও বছর নির্বাচন করুন" sub="নির্বাচন করলে এই শ্রেণির মূল্যায়ন ফরম ও শিক্ষার্থীদের তালিকা আসবে।" />
+          ) : !format ? (
+            <EmptyState title="এই শ্রেণির ফরমেট এখনো যুক্ত করা হয়নি" sub={`"${className}" শ্রেণির মূল্যায়ন ফরমেট যুক্ত হলে এখানে দেখা যাবে।`} />
+          ) : classStudents.length === 0 ? (
+            <EmptyState title="এই বছরে এই শ্রেণিতে কোনো শিক্ষার্থী নেই" sub="Students → Promotion / Class History দেখুন।" />
+          ) : (
+            <>
+              <div style={{ fontSize: 13, color: "var(--slate-soft)", marginBottom: 10 }}>
+                {PROGRESS_GRADES.map(([g, d]) => <span key={g} style={{ marginRight: 16 }}><b style={{ color: "var(--ink)" }}>{g}</b> = {d}</span>)}
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>নাম</th><th>রোল</th>
+                      {format.map(f => <th key={f.key} style={{ minWidth: 130, whiteSpace: "normal", verticalAlign: "bottom", fontWeight: 600, fontSize: 12 }}>{f.label}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {classStudents.map(s => (
+                      <tr key={s.id}>
+                        <td style={{ whiteSpace: "nowrap" }}>{s.nameBn || s.name}</td>
+                        <td className="mono">{s.roll}</td>
+                        {format.map(f => (
+                          <td key={f.key} style={{ textAlign: "center" }}>
+                            <select value={(grid[s.id] && grid[s.id][f.key]) || ""} onChange={(e) => setCell(s.id, f.key, e.target.value)}
+                              style={{ padding: "5px 6px", border: "1px solid var(--line)", borderRadius: 6, minWidth: 56 }}>
+                              <option value="">—</option>
+                              {PROGRESS_GRADES.map(([g]) => <option key={g} value={g}>{g}</option>)}
+                            </select>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div style={{ marginTop: 14 }}>
+                <button className="btn btn-primary" onClick={handleSave} disabled={saving}>{saving ? "সংরক্ষণ হচ্ছে…" : "সংরক্ষণ করুন"}</button>
+              </div>
+            </>
+          )}
+        </div>
       )}
     </div>
   );
@@ -8836,6 +9004,9 @@ function loadLang() { try { return localStorage.getItem(LANG_KEY) === "bn" ? "bn
 
 // [English, Bengali] pairs (used both ways).
 const I18N_PAIRS = [
+  ["Progress Evaluation","অগ্রগতি মূল্যায়ন"],
+  ["Entry","এন্ট্রি"],
+  ["General Settings","সাধারণ সেটিংস"],
   // ---- Menu / navigation
   ["Dashboard","ড্যাশবোর্ড"],["Students","শিক্ষার্থী"],["Teachers","শিক্ষক"],["Teacher & Others","শিক্ষক ও অন্যান্য"],
   ["All Admission","সকল ভর্তি"],["Promotion","প্রমোশন"],["Class History","শ্রেণি হিস্ট্রি"],["Activation","অ্যাক্টিভেশন"],
@@ -8844,7 +9015,7 @@ const I18N_PAIRS = [
   ["Protyon","প্রত্যয়ন"],["Fee Invoice","ফি ইনভয়েস"],["Result","ফলাফল"],["Subject Setup","বিষয় সেটআপ"],["Marks Entry","নম্বর এন্ট্রি"],
   ["Attendance","উপস্থিতি"],["Marksheet","মার্কশীট"],["Finance","আর্থিক হিসাব"],["Income Invoices","আয় ইনভয়েস"],["Expense Vouchers","ব্যয় ভাউচার"],
   ["Due List","বকেয়া তালিকা"],["Student Dues","শিক্ষার্থীর বকেয়া"],["Teacher Dues","শিক্ষকের বকেয়া"],["Master Fee","মাস্টার ফি"],
-  ["Class Fee Rules","শ্রেণি ফি নিয়ম"],["Teacher Fee Scale","শিক্ষক বেতন স্কেল"],["Committee","কমিটি"],["Notice","নোটিশ"],["Reports","রিপোর্ট"],["Settings","সেটিংস"],
+  ["Class Fee Setup","শ্রেণি ফি সেটআপ"],["Teacher Fee Setup","শিক্ষক ফি সেটআপ"],["Committee","কমিটি"],["Notice","নোটিশ"],["Reports","রিপোর্ট"],["Settings","সেটিংস"],
   ["Menu","মেনু"],["Sync now","এখনই সিংক করুন"],["Syncing…","সিংক হচ্ছে…"],["Synced","সিংক সম্পন্ন"],["Sync error","সিংক ত্রুটি"],["Offline mode","অফলাইন মোড"],
   // ---- Dashboard
   ["Total Students","মোট শিক্ষার্থী"],["Total Teachers & Staff","মোট শিক্ষক"],["Active roster","সক্রিয় তালিকা"],
@@ -9100,10 +9271,12 @@ const NAV_GROUPS = [
     { key: "invoice", label: "Fee Invoice", icon: "fee" },
   ]},
   { label: "Academics", items: [
-    { key: "result", label: "Result", icon: "result", subitems: [
-      { key: "subjects", label: "Subject Setup" },
+    { key: "entry", label: "Entry", icon: "edit", subitems: [
       { key: "marksEntry", label: "Marks Entry" },
       { key: "attendance", label: "Attendance" },
+      { key: "progress", label: "Progress Evaluation" },
+    ]},
+    { key: "result", label: "Result", icon: "result", subitems: [
       { key: "result", label: "Result" },
       { key: "marksheet", label: "Marksheet" },
     ]},
@@ -9117,23 +9290,26 @@ const NAV_GROUPS = [
       { key: "students", label: "Student Dues" },
       { key: "teachers", label: "Teacher Dues" },
     ]},
-    { key: "fees", label: "Master Fee", icon: "fee", subitems: [
-      { key: "class", label: "Class Fee Rules" },
-      { key: "teacher", label: "Teacher Fee Scale" },
-    ]},
   ]},
   { label: "Organization", items: [
     { key: "committee", label: "Committee", icon: "committee" },
     { key: "notices", label: "Notice", icon: "notice" },
     { key: "reports", label: "Reports", icon: "reports" },
   ]},
-  { label: "System", items: [{ key: "settings", label: "Settings", icon: "settings" }] },
+  { label: "System", items: [
+    { key: "settings", label: "Settings", icon: "settings", subitems: [
+      { key: "general", label: "General Settings" },
+      { key: "classFee", label: "Class Fee Setup" },
+      { key: "teacherFee", label: "Teacher Fee Setup" },
+      { key: "subjects", label: "Subject Setup" },
+    ]},
+  ]},
 ];
 
 const MODULE_TITLES = {
   dashboard: "Dashboard", students: "Student Management", teachers: "Teacher Management", finance: "Finance",
   due: "Due List", fees: "Master Fee", committee: "Committee", notices: "Notice", reports: "Reports", settings: "Settings",
-  allcard: "All Card", invoice: "Fee Invoice", result: "Result",
+  allcard: "All Card", invoice: "Fee Invoice", result: "Result", entry: "Entry",
 };
 
 function MenuBar({ active, subTab, setActive, config, store }) {
@@ -9332,13 +9508,15 @@ function AppShell() {
           {active === "invoice" && <FeeInvoiceModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} />}
           {active === "teachers" && <TeachersModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
           {active === "finance" && <FinanceModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
+          {active === "entry" && <ResultModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab || "marksEntry"} />}
           {active === "result" && <ResultModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
           {active === "due" && <DueModule data={store.data} config={viewConfig} initialTab={subTab} />}
-          {active === "fees" && <MasterFeeModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab} />}
-          {active === "committee" && <CommitteeModule data={store.data} save={store.save} remove={store.remove} />}
+                    {active === "committee" && <CommitteeModule data={store.data} save={store.save} remove={store.remove} />}
           {active === "notices" && <NoticeModule data={store.data} config={viewConfig} />}
           {active === "reports" && <ReportsModule data={store.data} config={viewConfig} />}
-          {active === "settings" && <SettingsModule config={config} setConfig={setConfig} data={store.data} save={store.save} remove={store.remove} />}
+          {active === "settings" && (subTab === "classFee" || subTab === "teacherFee") && <MasterFeeModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab={subTab === "classFee" ? "class" : "teacher"} />}
+          {active === "settings" && subTab === "subjects" && <ResultModule data={store.data} save={store.save} remove={store.remove} config={viewConfig} initialTab="subjects" />}
+          {active === "settings" && subTab !== "classFee" && subTab !== "teacherFee" && subTab !== "subjects" && <SettingsModule config={config} setConfig={setConfig} data={store.data} save={store.save} remove={store.remove} />}
         </div>
         <AppFooter config={viewConfig} />
       </div>
