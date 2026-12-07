@@ -8358,11 +8358,12 @@ function buildUpperReports(cls, year, classStudents, subjects, marksRows, attend
         if (cell === undefined || cell === null || cell === "") return null;
         const total = round2(subjectObtainedMarks(sub, cell, false));
         if (cell && typeof cell === "object") {
-          const cont = round2(sumBy(CONTINUOUS_PARTS, pt => Number(cell[pt.key]) || 0));
+          const parts = CONTINUOUS_PARTS.map(pt => Number(cell[pt.key]) || 0);
+          const cont = round2(sumBy(parts, v => v));
           const summ = hasSummative(sub) ? round2(Number(cell.summative) || 0) : null;
-          return { cont, summ, total };
+          return { parts, cont, summ, total };
         }
-        return { cont: null, summ: null, total };
+        return { parts: null, cont: null, summ: null, total };
       });
     });
     const attend = [0, 1, 2].map(ti => {
@@ -8373,7 +8374,11 @@ function buildUpperReports(cls, year, classStudents, subjects, marksRows, attend
       const list = terms.map(tm => tm[j]).filter(Boolean);
       return list.length ? round2(sumBy(list, c => c.total) / list.length) : null;
     });
-    out[s.id] = { terms, attend, finals };
+    const sums = subjects.map((sub, j) => {
+      const list = terms.map(tm => tm[j]).filter(Boolean);
+      return list.length ? round2(sumBy(list, c => c.total)) : null;
+    });
+    out[s.id] = { terms, attend, finals, sums };
   });
   const ids = Object.keys(out);
   const subHigh = subjects.map((_, j) => Math.max(0, ...ids.map(id => out[id].finals[j]).filter(v => v !== null)));
@@ -8383,6 +8388,7 @@ function buildUpperReports(cls, year, classStudents, subjects, marksRows, attend
     o.subHigh = subHigh;
     const have = o.finals.map((v, j) => v === null ? null : j).filter(j => j !== null);
     o.totalAvg = have.length ? round2(sumBy(have, j => o.finals[j])) : null;
+    o.totalSum = have.length ? round2(sumBy(have, j => o.sums[j])) : null;
     o.totalFull = sumBy(have, j => subjectRowTotal(subjects[j]));
   });
   const totHigh = Math.max(0, ...ids.map(id => out[id].totalAvg).filter(v => v !== null));
@@ -8408,9 +8414,16 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
   const termTotals = [0, 1, 2].map(ti => {
     const list = (d.terms[ti] || []).filter(Boolean);
     if (!list.length) return null;
-    return { cont: round2(sumBy(list, c => c.cont || 0)), summ: round2(sumBy(list, c => c.summ || 0)), total: round2(sumBy(list, c => c.total)) };
+    return {
+      parts: CONTINUOUS_PARTS.map((_, k) => round2(sumBy(list, c => (c.parts ? c.parts[k] : 0)))),
+      cont: round2(sumBy(list, c => c.cont || 0)), summ: round2(sumBy(list, c => c.summ || 0)), total: round2(sumBy(list, c => c.total)),
+    };
   });
-  const examLabel = termIdx === "all" ? "সকল প্রান্তিক" : PR_TERM_LABELS[Number(termIdx)];
+  const one = termIdx !== "all";                 // one প্রান্তিক selected → detailed 4+1+total columns; "বার্ষিক" → all three প্রান্তিক
+  const ti1 = Number(termIdx);
+  const nCols = one ? 6 : 9;
+  const summLabel = PR_LOWER_PAIR.includes(cls) ? "সামষ্টিক- ৫০" : "সামষ্টিক- ৭০";
+  const examLabel = one ? PR_TERM_LABELS[ti1] : "বার্ষিক";
   const qrText = [`নাম: ${student.nameBn || student.name}`, `শ্রেণি: ${cls}`, `রোল: ${student.roll}`, `পরীক্ষা: ${examLabel}`, d.totalAvg !== null ? `মোট: ${d.totalAvg}` : "", tot ? `শিখন অর্জন: ${tot.label}` : "", d.merit ? `মেধাক্রম: ${d.merit}` : ""].filter(Boolean).join(", ");
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data=${encodeURIComponent(qrText)}`;
   const phones = Array.isArray(config.schoolPhones) ? config.schoolPhones.filter(Boolean).join(", ") : (config.schoolPhones || "");
@@ -8455,21 +8468,27 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
       <table className="rp-sub">
         <colgroup>
           <col style={{ width: "34mm" }} />
-          {[...Array(9)].map((_, i) => <col key={i} style={{ width: "9.2mm" }} />)}
+          {[...Array(nCols)].map((_, i) => <col key={i} style={{ width: (83 / nCols).toFixed(2) + "mm" }} />)}
           {[10, 10, 10, 10, 10, 17].map((w, i) => <col key={i} style={{ width: w + "mm" }} />)}
         </colgroup>
         <thead>
-          <tr><th colSpan={16} className="rp-bar rp-blue">বিষয়ভিত্তিক বিস্তারিত তথ্য</th></tr>
+          <tr><th colSpan={1 + nCols + 6} className="rp-bar rp-blue">বিষয়ভিত্তিক বিস্তারিত তথ্য</th></tr>
           <tr style={{ height: "6.5mm" }}>
             <th rowSpan={2} style={{ fontSize: "13pt", fontWeight: 700 }}>বিষয়</th>
-            {PR_TERM_LABELS.map(l => <th key={l} colSpan={3} style={{ fontSize: "10pt" }}>{l}</th>)}
+            {one ? <th colSpan={6} style={{ fontSize: "10pt" }}>{PR_TERM_LABELS[ti1]}</th> : PR_TERM_LABELS.map(l => <th key={l} colSpan={3} style={{ fontSize: "10pt" }}>{l}</th>)}
             <th colSpan={6} style={{ fontSize: "10pt" }}>চুড়ান্ত ফলাফল</th>
           </tr>
           <tr style={{ height: "17mm" }}>
-            {[0, 1, 2].map(i => (PR_LOWER_PAIR.includes(cls) ? [["ধারাবাহিক- ৫০", true], ["সামষ্টিক- ৫০", true], ["মোট- ১০০", true]] : [["ধারাবাহিক-৩০", true], ["সামষ্টিক-৭০", true], ["মোট: ১০০", false]]).map(([h, vert]) => (
+            {one ? (
+              <>
+                {CONTINUOUS_PARTS.map(pt => <th key={pt.key}><div className="pr-vert" style={{ fontSize: "7pt" }}>{pt.short.join(" ")}</div></th>)}
+                <th><div className="pr-vert" style={{ fontSize: "7.5pt" }}>{summLabel}</div></th>
+                <th><div className="pr-vert" style={{ fontSize: "7.5pt" }}>মোট- ১০০</div></th>
+              </>
+            ) : [0, 1, 2].map(i => (PR_LOWER_PAIR.includes(cls) ? [["ধারাবাহিক- ৫০", true], ["সামষ্টিক- ৫০", true], ["মোট- ১০০", true]] : [["ধারাবাহিক-৩০", true], ["সামষ্টিক-৭০", true], ["মোট: ১০০", false]]).map(([h, vert]) => (
               <th key={i + h}>{vert ? <div className="pr-vert" style={{ fontSize: "7.5pt" }}>{h}</div> : <div style={{ fontSize: "7.5pt", fontWeight: 800, lineHeight: 1.2 }}>মোট:<br />১০০</div>}</th>
             )))}
-            <th><div className="pr-vert" style={{ fontSize: "8pt" }}>সর্বোচ্চ</div></th>
+            <th><div className="pr-vert" style={{ fontSize: one ? "8pt" : "7pt" }}>{one ? "সর্বোচ্চ" : "মোট প্রাপ্ত নম্বর"}</div></th>
             <th style={{ fontWeight: 400 }}>গড়</th>
             <th style={{ fontWeight: 400 }}>গ্রেড</th>
             <th><div className="pr-vert" style={{ fontSize: "8pt" }}>অবস্থান</div></th>
@@ -8485,7 +8504,14 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
             return (
               <tr key={sb.id}>
                 <td className="rp-name">{sb.name}- {toBnDigits(subjectRowTotal(sb))}</td>
-                {[0, 1, 2].map(ti => {
+                {one ? (() => {
+                  const c = (d.terms[ti1] || [])[j];
+                  return [
+                    ...CONTINUOUS_PARTS.map((pt, k) => <td key={pt.key}>{c && c.parts ? bnv(c.parts[k]) : ""}</td>),
+                    <td key="s" className={hasS ? "" : "rp-shade"}>{c && hasS ? bnv(c.summ) : ""}</td>,
+                    <td key="t" style={{ fontWeight: 700 }}>{c ? bnv(c.total) : ""}</td>,
+                  ];
+                })() : [0, 1, 2].map(ti => {
                   const c = (d.terms[ti] || [])[j];
                   return [
                     <td key={ti + "c"}>{c ? bnv(c.cont) : ""}</td>,
@@ -8493,7 +8519,8 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
                     <td key={ti + "t"} style={{ fontWeight: 700 }}>{c ? bnv(c.total) : ""}</td>,
                   ];
                 })}
-                <td>{fin !== null && fin !== undefined ? bnv(d.subHigh[j]) : ""}</td>
+                {/* সর্বোচ্চ: one প্রান্তিক → class highest in that প্রান্তিক;  বার্ষিক → this student's total of all প্রান্তিক */}
+                <td>{fin !== null && fin !== undefined ? bnv(one ? d.subHigh[j] : d.sums[j]) : ""}</td>
                 <td>{bnv(fin)}</td>
                 <td style={{ fontWeight: 700 }}>{g ? g.letter : ""}</td>
                 <td>{bnv(d.subRank[j])}</td>
@@ -8504,12 +8531,20 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
           })}
           <tr style={{ fontWeight: 800 }}>
             <td className="rp-name" style={{ textAlign: "center" }}>সর্বমোট- {toBnDigits(fullSum)}</td>
-            {[0, 1, 2].map(ti => {
+            {one ? (() => {
+              const tt = termTotals[ti1];
+              return [
+                ...CONTINUOUS_PARTS.map((pt, k) => <td key={pt.key}>{tt ? bnv(tt.parts[k]) : ""}</td>),
+                <td key="s">{tt ? bnv(tt.summ) : ""}</td>,
+                <td key="t">{tt ? bnv(tt.total) : ""}</td>,
+              ];
+            })() : [0, 1, 2].map(ti => {
               const tt = termTotals[ti];
               return [<td key={ti + "c"}>{tt ? bnv(tt.cont) : ""}</td>, <td key={ti + "s"}>{tt ? bnv(tt.summ) : ""}</td>, <td key={ti + "t"}>{tt ? bnv(tt.total) : ""}</td>];
             })}
-            <td>{d.totalAvg !== null ? bnv(d.totalHigh) : ""}</td>
-            <td>{bnv(d.totalAvg)}</td>
+            <td>{d.totalAvg !== null ? bnv(one ? d.totalHigh : d.totalSum) : ""}</td>
+            {/* গড়: প্রান্তিক → সব বিষয়ের গড় নম্বর;  বার্ষিক → সব প্রান্তিকের মোট প্রাপ্ত নম্বরের গড় */}
+            <td>{one ? (d.totalAvg !== null ? bnv(round2(d.totalAvg / Math.max(1, d.finals.filter(v => v !== null && v !== undefined).length))) : "") : bnv(d.totalAvg)}</td>
             <td>{tot ? tot.letter : ""}</td>
             <td></td>
             <td>{bnv(d.merit)}</td>
@@ -8591,8 +8626,8 @@ function ProgressReportTab({ data, config }) {
   const allPre = toShow.length > 0 && toShow.every(x => x.cls === PR_CLASS);
 
   const termSelect = (
-    <Field label={mode === "single" ? "প্রান্তিক" : "পরীক্ষার নাম"}>
-      <select value={examSel} onChange={(e) => setExamSel(e.target.value)}><option value="all">সকল প্রান্তিক</option>{PR_TERM_LABELS.map((l, i) => <option key={l} value={i}>{l}</option>)}</select>
+    <Field label="পরীক্ষার নাম">
+      <select value={examSel} onChange={(e) => setExamSel(e.target.value)}>{PR_TERM_LABELS.map((l, i) => <option key={l} value={i}>{l}</option>)}<option value="all">বার্ষিক</option></select>
     </Field>
   );
 
