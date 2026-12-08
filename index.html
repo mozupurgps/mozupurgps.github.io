@@ -354,9 +354,18 @@ input,select,textarea{font-family:inherit;}
 .table-wrap{overflow-x:auto;}
 .stu-all-table th,.stu-all-table td{white-space:nowrap;}
 .stu-all-table .stu-pc{display:none;}
+@media(max-width:640px){
+  .form-grid,.form-grid.cols-3,.form-grid.cols-4{grid-template-columns:1fr !important;}
+  .form-grid > *,.form-field{min-width:0;}
+  .form-field select,.form-field input,.form-field textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+  .search-row{flex-wrap:wrap;}
+  .search-row > *{min-width:0;max-width:100%;}
+  .table-wrap{max-width:100%;-webkit-overflow-scrolling:touch;}
+  .card{max-width:100%;}
+}
 .pr-scroll{overflow-x:auto;}
-.pr-card{box-sizing:border-box;width:271mm;height:182mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;padding:1mm 2mm;position:relative;overflow:hidden;}
-.pr-head{position:relative;text-align:center;height:34mm;}
+.pr-card{box-sizing:border-box;width:271mm;height:182mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;padding:0;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.pr-head{position:relative;text-align:center;height:32mm;flex:0 0 auto;}
 .pr-logo{position:absolute;left:6mm;top:2mm;width:24mm;height:24mm;object-fit:contain;}
 .pr-photo{position:absolute;right:2mm;top:0;width:25mm;height:30mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9pt;line-height:1.25;overflow:hidden;}
 .pr-photo img{width:100%;height:100%;object-fit:cover;}
@@ -364,18 +373,28 @@ input,select,textarea{font-family:inherit;}
 .pr-bar{display:inline-block;background:#000;color:#fff;border-radius:8px;padding:1.2mm 6mm;font-size:13.5pt;font-weight:800;margin-top:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .pr-sub{font-size:10.5pt;margin-top:1.5mm;}
 .pr-info{display:flex;justify-content:space-between;font-size:11.5pt;font-weight:800;padding:0 14mm 0 25mm;margin:1mm 0 2.5mm;}
-.pr-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;}
+.pr-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;flex:0 0 auto;margin-bottom:3mm;}
 .pr-table th,.pr-table td{border:1px solid #000;padding:0 1.2mm;text-align:center;vertical-align:middle;}
-.pr-table td.pr-ind{text-align:left;line-height:1.25;}
-.pr-table tbody tr{height:8.7mm;}
-.pr-table thead tr{height:27mm;}
-.pr-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:800;font-size:9pt;margin:0 auto;}
+.pr-table td.pr-ind{text-align:left;line-height:1.25;overflow:hidden;white-space:nowrap;}
+.pr-table tbody tr{height:7.6mm;}
+.pr-table thead tr{height:23mm;}
+.pr-table thead th{padding:0;}
+.pr-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:800;font-size:9pt;margin:0 auto;color:#000;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+@supports (writing-mode:sideways-lr){.pr-vert{writing-mode:sideways-lr;transform:none;}}
+.pr-table th,.pr-table thead th{color:#000;text-transform:none;letter-spacing:0;background:#fff;font-weight:800;opacity:1;}
+.rp-card th:not(.rp-blue){color:#000;text-transform:none;letter-spacing:0;opacity:1;}
+.rp-card th:not(.rp-bar){background:#fff;}
 .pr-table .pr-g{font-weight:800;font-size:10.5pt;}
 .pr-table .pr-term{font-weight:800;font-size:10pt;}
-.pr-sign{position:absolute;left:0;right:0;bottom:3mm;display:flex;justify-content:space-between;padding:0 28mm;font-size:11pt;}
-.pr-sign div{text-align:center;min-width:55mm;}
+.pr-sign{margin-top:auto;flex:0 0 auto;display:flex;justify-content:space-between;padding:0 28mm;font-size:11pt;}
+.pr-sign > div{text-align:center;min-width:55mm;}
+.pr-sign .pr-simg{height:10mm;display:flex;align-items:flex-end;justify-content:center;}
+.pr-sign .pr-simg img{max-height:10mm;max-width:45mm;object-fit:contain;}
+.pr-sign .pr-line{border-top:1px solid #000;margin:0.3mm 0 0.8mm;}
+.pr-sign .pr-sname{font-weight:700;font-size:10pt;line-height:1.25;min-height:4.4mm;}
+.pr-sign .pr-desg{font-weight:800;font-size:10pt;line-height:1.25;}
 /* Class 1-2 progress report (portrait A4) */
-.rp-card{box-sizing:border-box;width:184mm;height:262mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;position:relative;overflow:hidden;font-size:8.5pt;}
+.rp-card{box-sizing:border-box;width:184mm;height:271mm;background:#fff;color:#000;border:1px solid var(--line);margin:0 auto 18px;position:relative;overflow:hidden;font-size:8.5pt;}
 .rp-blue{color:#25489c;}
 .rp-head{position:relative;text-align:center;height:36mm;}
 .rp-bism{font-size:8pt;font-weight:800;}
@@ -396,15 +415,30 @@ input,select,textarea{font-family:inherit;}
 .rp-sub{width:100%;text-align:center;font-size:8pt;}
 .rp-sub th{font-weight:800;}
 .rp-sub tbody td{height:6.7mm;}
-.rp-sub td.rp-name{text-align:left;font-weight:800;font-size:8.8pt;}
+.rp-sub td.rp-name{text-align:left;font-weight:800;font-size:8.8pt;overflow:hidden;white-space:nowrap;}
 .rp-shade{background:#d9d9d9 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .rp-qual{width:100%;font-size:8.2pt;margin-top:2.5mm;}
-.rp-qual td.rp-d{text-align:left;line-height:1.3;}
+.rp-qual td.rp-d{text-align:justify;line-height:1.3;white-space:normal;overflow:hidden;}
 .rp-cm{width:100%;margin-top:3mm;text-align:center;font-weight:800;font-size:9pt;}
-.rp-sg{position:absolute;left:0;right:0;bottom:3mm;display:flex;justify-content:space-between;padding:0 6mm;font-size:10pt;font-weight:800;}
+.rp-sg{position:absolute;left:0;right:0;bottom:0.5mm;display:flex;justify-content:space-between;padding:0 6mm;font-size:10pt;font-weight:800;}
 .rp-sg div{text-align:center;min-width:42mm;}
-.rp-sg .rp-line{border-top:1px solid #000;margin-bottom:1mm;}
+.rp-sg .rp-line{border-top:1px solid #000;margin:0.3mm 0 0.5mm;}
+.rp-sg .rp-simg{height:7mm;display:flex;align-items:flex-end;justify-content:center;}
+.rp-sg .rp-simg img{max-height:7mm;max-width:40mm;object-fit:contain;}
+.rp-sg .rp-sname{font-weight:700;font-size:9pt;line-height:1.25;min-height:3.6mm;}
+.rp-sg .rp-desg{font-size:10pt;line-height:1.25;}
 .stu-all-table td.stu-wide{white-space:normal;min-width:220px;}
+/* Progress report fixes: the global `tbody tr:last-child td{border-bottom:none}` rule was removing the bottom
+   border of every table's last row, and the global `thead th{text-align:left}` was left-aligning header rows. */
+.rp-card tbody tr:last-child td,.pr-table tbody tr:last-child td{border-bottom:1px solid #000;}
+.rp-card th,.rp-card thead th,.pr-table thead th{text-align:center;}
+/* Preview = print: on screen the card is drawn as a full A4 sheet whose 0.5in padding is the same margin as the printed @page margin. */
+@media screen{
+  .pr-scroll{background:#d9dee5;padding:16px;}
+  .pr-card{width:calc(271mm + 25.4mm);height:calc(182mm + 25.4mm);padding:12.7mm;border:0;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .rp-card{width:calc(184mm + 25.4mm);height:calc(271mm + 25.4mm);padding:12.7mm;border:0;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
+  .rp-sg{left:12.7mm;right:12.7mm;bottom:calc(0.5mm + 12.7mm);}
+}
 @media print{
   .pr-scroll{overflow:visible;}
   .pr-card{border:0;margin:0 auto;break-after:page;page-break-after:always;}
@@ -420,6 +454,11 @@ input,select,textarea{font-family:inherit;}
 }
 
 @media print{ .table-wrap{overflow:visible !important;} }
+/* Crisp, fully-black table headers on every printed form/report (no grey/faded header text) */
+@media print{
+  thead th,table th{color:#000 !important;opacity:1 !important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rp-card th.rp-blue,.rp-card th.rp-bar.rp-blue{color:#25489c !important;}
+}
 .result-fit-table th, .result-fit-table td{white-space:normal;word-break:break-word;}
 @media print{
   .result-fit-table{width:100%;table-layout:fixed;font-size:9px;}
@@ -428,8 +467,9 @@ input,select,textarea{font-family:inherit;}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 thead th{
   text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;
-  letter-spacing:0.05em;color:var(--slate-soft);font-weight:600;
+  letter-spacing:0.05em;color:var(--ink);font-weight:700;
   border-bottom:1px solid var(--line);background:var(--paper);white-space:nowrap;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 tbody td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
 tbody tr:hover{background:var(--paper);}
@@ -2489,8 +2529,10 @@ function getCurrentStatus(student, promotions) {
 
 function yearFromSession(session, fallback) {
   if (!session) return fallback;
-  const match = String(session).match(/\d{4}/);
-  return match ? match[0] : String(session);
+  // Sessions are often typed with Bangla digits ("২০২৬"); the year fields use English digits ("2026") — normalise first.
+  const s = String(session).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+  const match = s.match(/\d{4}/);
+  return match ? match[0] : s;
 }
 
 // A student's year-by-year class history drives which year's Master Fee rules apply.
@@ -2507,6 +2549,25 @@ function getClassHistory(student, promotions, classHistories) {
   const currentEntry = { year: yearFromSession(current.session, String(CURRENT_YEAR)), className: current.className, section: current.section, roll: current.roll, subjectGroup: current.subjectGroup };
   if (!currentEntry.className) return past.length ? past : [{ year: String(admissionYear), className: student.className, section: student.section, roll: student.roll, subjectGroup: student.subjectGroup }];
   return [...past, currentEntry];
+}
+
+// New admissions are often for NEXT year's session (e.g. admitted in December for the 2027 session), so the
+// default year of the Entry / Result screens must follow the students' session — not only today's calendar year.
+function defaultAcademicYear(students, promotions) {
+  let best = CURRENT_YEAR;
+  (students || []).forEach(s => {
+    const y = parseInt(yearFromSession(getCurrentStatus(s, promotions).session, ""), 10);
+    if (y && y > best && y <= CURRENT_YEAR + 1) best = y;
+  });
+  return String(best);
+}
+// "এই শ্রেণির শিক্ষার্থী আছে: 2027" — shown when a class has no students in the chosen year but has in another.
+function classYearsHint(data, className) {
+  const years = new Set();
+  (data.students || []).forEach(s => getClassHistory(s, data.promotions, data.classHistories).forEach(h => { if (h.className === className && h.year) years.add(String(h.year)); }));
+  const list = [...years].sort();
+  if (!list.length) return "Check Students → Promotion / Class History for this year.";
+  return getLang() === "bn" ? `এই শ্রেণির শিক্ষার্থী আছে এই বছরে: ${list.join(", ")} — উপরের Year ঘরে সেই বছর দিন।` : `Students of this class exist in: ${list.join(", ")} — set that year in the Year field above.`;
 }
 
 // Every student who was enrolled in `className` during `year`, using their full class history
@@ -8005,7 +8066,7 @@ function MarksEntryTab({ data, save, config }) {
 
   const [className, setClassName] = useState("");
   const [examName, setExamName] = useState(EXAM_NAME_OPTIONS[0]);
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
   const [grid, setGrid] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -8069,7 +8130,7 @@ function MarksEntryTab({ data, save, config }) {
       ) : classSubjects.length === 0 ? (
         <EmptyState title="No subjects set up for this class/year" sub="Add subjects first from Subject Setup." />
       ) : classStudents.length === 0 ? (
-        <EmptyState title="No students found in this class for this year" sub="Check Students → Promotion / Class History for this year." />
+        <EmptyState title="No students found in this class for this year" sub={classYearsHint(data, className)} />
       ) : !grid ? (
         <div style={{ textAlign: "center", padding: 30 }}>
           <button className="btn btn-primary" onClick={loadGrid}>Load Marks Sheet</button>
@@ -8161,7 +8222,7 @@ function AttendanceTab({ data, save, config }) {
 
   const [className, setClassName] = useState("");
   const [examName, setExamName] = useState(EXAM_NAME_OPTIONS[0]);
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
   const [totalClass, setTotalClass] = useState("");
   const [grid, setGrid] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -8217,7 +8278,7 @@ function AttendanceTab({ data, save, config }) {
       {!className ? (
         <EmptyState title="Select a class to begin" sub="Choose Class, Exam Name and Year above, then load the attendance sheet." />
       ) : classStudents.length === 0 ? (
-        <EmptyState title="No students found in this class for this year" sub="Check Students → Promotion / Class History for this year." />
+        <EmptyState title="No students found in this class for this year" sub={classYearsHint(data, className)} />
       ) : !grid ? (
         <div style={{ textAlign: "center", padding: 30 }}>
           <button className="btn btn-primary" onClick={loadGrid}>Load Attendance Sheet</button>
@@ -8254,6 +8315,30 @@ function AttendanceTab({ data, save, config }) {
       )}
     </div>
   );
+}
+
+/* One-line text that shrinks (never wraps, never leaves its cell) until it fits the cell's width. */
+function FitLine({ children, max = 9, min = 3.5, style, lines = 1 }) {
+  const outer = useRef(null), inner = useRef(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const o = outer.current, i = inner.current;
+      if (!o || !i || !o.clientWidth) return;
+      let sz = max, g = 0;
+      o.style.fontSize = sz + "pt";
+      // lines = 1 → shrink until the text's width fits;  lines > 1 → wrap, shrink until it fits in that many lines
+      const tooBig = () => lines > 1
+        ? i.getBoundingClientRect().height > lines * (sz * 96 / 72) * 1.3 + 0.5
+        : i.getBoundingClientRect().width > o.clientWidth - 0.5;
+      while (tooBig() && sz > min && g++ < 150) { sz -= 0.1; o.style.fontSize = sz + "pt"; }
+    };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener("beforeprint", fit);
+    window.addEventListener("resize", fit);
+    return () => { window.removeEventListener("beforeprint", fit); window.removeEventListener("resize", fit); };
+  }, [children, max, min, lines]);
+  return <div ref={outer} style={{ whiteSpace: lines > 1 ? "normal" : "nowrap", overflow: "hidden", width: "100%", lineHeight: lines > 1 ? 1.3 : undefined, ...style }}><span ref={inner} style={{ display: lines > 1 ? "block" : "inline-block" }}>{children}</span></div>;
 }
 
 /* ---------- Progress Report (প্রোগ্রেস রিপোর্ট) — প্রাক প্রাথমিক ---------- */
@@ -8302,9 +8387,9 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
       </div>
       <table className="pr-table">
         <colgroup>
-          <col style={{ width: "8mm" }} /><col style={{ width: "98mm" }} />
-          {PROGRESS_MONTHS.map(m => <col key={m} style={{ width: "7.4mm" }} />)}
-          <col style={{ width: "25mm" }} /><col style={{ width: "25mm" }} /><col style={{ width: "25mm" }} />
+          <col style={{ width: "7mm" }} /><col style={{ width: "120mm" }} />
+          {PROGRESS_MONTHS.map(m => <col key={m} style={{ width: "8.5mm" }} />)}
+          <col style={{ width: "14mm" }} /><col style={{ width: "14mm" }} /><col style={{ width: "14mm" }} />
         </colgroup>
         <thead>
           <tr>
@@ -8320,7 +8405,7 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
             return (
               <tr key={it.key}>
                 <td style={{ fontWeight: 700 }}>{toBnDigits(i + 1)}</td>
-                <td className="pr-ind">{it.key === "attend" ? it.label : it.label + "।"}</td>
+                <td className="pr-ind"><FitLine max={9} lines={2}>{it.key === "attend" ? it.label : it.label + "।"}</FitLine></td>
                 {PROGRESS_MONTHS.map(m => <td key={m} className="pr-g">{monthVal(m, it.key)}</td>)}
                 {r === 0 && <td colSpan={3} className="pr-term">{PR_TERM_LABELS[g]}</td>}
                 {r === 1 && PR_SUBJECTS.map(s => <td key={s.label} className="pr-term">{s.label}</td>)}
@@ -8331,8 +8416,8 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
         </tbody>
       </table>
       <div className="pr-sign">
-        <div><div style={{ minHeight: "6mm" }}>{student.responsibleTeacher || ""}</div><b>সহকারী শিক্ষক</b></div>
-        <div><div style={{ minHeight: "6mm" }}>{config.principalName || ""}</div><b>প্রধান শিক্ষক</b></div>
+        <div><div className="pr-simg"></div><div className="pr-line"></div><div className="pr-sname">{student.responsibleTeacher || ""}</div><div className="pr-desg">সহকারী শিক্ষক</div></div>
+        <div><div className="pr-simg">{config.principalSignUrl && <img src={config.principalSignUrl} alt="" />}</div><div className="pr-line"></div><div className="pr-sname">{config.principalName || ""}</div><div className="pr-desg">প্রধান শিক্ষক</div></div>
       </div>
     </div>
   );
@@ -8444,13 +8529,13 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
 
       <div className="rp-top">
         <table className="rp-info">
-          <colgroup><col style={{ width: "24mm" }} /><col style={{ width: "4mm" }} />{[0, 1, 2, 3, 4, 5].map(i => <col key={i} style={{ width: "16mm" }} />)}</colgroup>
+          <colgroup><col style={{ width: "28mm" }} />{[0, 1, 2, 3, 4, 5].map(i => <col key={i} style={{ width: "16mm" }} />)}</colgroup>
           <tbody>
-            <tr><td>শিক্ষার্থীর নাম</td><td>:</td><td colSpan={6}>{student.nameBn || student.name}</td></tr>
-            <tr><td>শ্রেণি</td><td>:</td><td colSpan={2}>{cls}</td><td>রোল:</td><td>{toBnDigits(student.roll)}</td><td>শাখা:</td><td>{student.section || ""}</td></tr>
-            <tr><td>উপস্থিতি</td><td>:</td>{PR_TERM_LABELS.map(l => <td key={l} colSpan={2} style={{ textAlign: "center" }}>{l}</td>)}</tr>
-            <tr><td>মোট কার্যদিবস</td><td>:</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).totalClass) : ""}</td>)}</tr>
-            <tr><td style={{ whiteSpace: "nowrap", fontSize: "8.3pt" }}>শিক্ষার্থীর উপস্থিতি</td><td>:</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).attended) : ""}</td>)}</tr>
+            <tr><td>শিক্ষার্থীর নাম</td><td colSpan={6}>{student.nameBn || student.name}</td></tr>
+            <tr><td>শ্রেণি</td><td colSpan={2} style={{ textAlign: "center" }}>{cls}</td><td style={{ textAlign: "center" }}>রোল</td><td style={{ textAlign: "center" }}>{toBnDigits(student.roll)}</td><td style={{ textAlign: "center" }}>শাখা</td><td style={{ textAlign: "center" }}>{student.section || ""}</td></tr>
+            <tr><td>উপস্থিতি</td>{PR_TERM_LABELS.map(l => <td key={l} colSpan={2} style={{ textAlign: "center" }}>{l}</td>)}</tr>
+            <tr><td>মোট কার্যদিবস</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).totalClass) : ""}</td>)}</tr>
+            <tr><td style={{ whiteSpace: "nowrap", fontSize: "8.3pt" }}>শিক্ষার্থীর উপস্থিতি</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).attended) : ""}</td>)}</tr>
           </tbody>
         </table>
         <table className="rp-grade">
@@ -8467,9 +8552,9 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
 
       <table className="rp-sub">
         <colgroup>
-          <col style={{ width: "34mm" }} />
-          {[...Array(nCols)].map((_, i) => <col key={i} style={{ width: (83 / nCols).toFixed(2) + "mm" }} />)}
-          {[10, 10, 10, 10, 10, 17].map((w, i) => <col key={i} style={{ width: w + "mm" }} />)}
+          <col style={{ width: "46mm" }} />
+          {[...Array(nCols)].map((_, i) => <col key={i} style={{ width: (81 / nCols).toFixed(2) + "mm" }} />)}
+          {[9, 9, 9, 8, 8, 14].map((w, i) => <col key={i} style={{ width: w + "mm" }} />)}
         </colgroup>
         <thead>
           <tr><th colSpan={1 + nCols + 6} className="rp-bar rp-blue">বিষয়ভিত্তিক বিস্তারিত তথ্য</th></tr>
@@ -8503,7 +8588,7 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
             const g = fin === null || fin === undefined ? null : prGrade(fin, subjectRowTotal(sb));
             return (
               <tr key={sb.id}>
-                <td className="rp-name">{sb.name}- {toBnDigits(subjectRowTotal(sb))}</td>
+                <td className="rp-name"><FitLine max={8.8}>{`${sb.name}- ${toBnDigits(subjectRowTotal(sb))}`}</FitLine></td>
                 {one ? (() => {
                   const c = (d.terms[ti1] || [])[j];
                   return [
@@ -8554,16 +8639,16 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
       </table>
 
       <table className="rp-qual">
-        <colgroup><col style={{ width: "22mm" }} /><col style={{ width: "102mm" }} /><col style={{ width: "20mm" }} /><col style={{ width: "20mm" }} /><col style={{ width: "20mm" }} /></colgroup>
+        <colgroup><col style={{ width: "16mm" }} /><col style={{ width: "120mm" }} /><col style={{ width: "16mm" }} /><col style={{ width: "16mm" }} /><col style={{ width: "16mm" }} /></colgroup>
         <thead>
           <tr><th colSpan={5} className="rp-bar rp-blue">ব্যক্তিগত ও সামাজিক গুণাবলি</th></tr>
-          <tr style={{ height: "7mm", fontSize: "9.5pt" }}><th style={{ fontSize: "11pt" }}>গুণাবলি</th><th>বর্ণনা</th>{PR_TERM_LABELS.map(l => <th key={l}>{l}</th>)}</tr>
+          <tr style={{ height: "10mm", fontSize: "9.5pt" }}><th style={{ fontSize: "10pt" }}>গুণাবলি</th><th>বর্ণনা</th>{PR_TERM_LABELS.map(l => <th key={l} style={{ fontSize: "8pt", fontWeight: 800, lineHeight: 1.2 }}>{l.split(" ").map((w, i) => <span key={i} style={{ display: "block" }}>{w}</span>)}</th>)}</tr>
         </thead>
         <tbody>
           {PR_QUALITIES.map(([n, desc]) => (
-            <tr key={n} style={{ height: "11.5mm" }}>
-              <td style={{ textAlign: "center", fontWeight: 700, fontSize: "11pt" }}>{n}</td>
-              <td className="rp-d">{desc}</td><td></td><td></td><td></td>
+            <tr key={n} style={{ height: "11mm" }}>
+              <td style={{ textAlign: "center", fontWeight: 700, overflow: "hidden" }}><FitLine max={11}>{n}</FitLine></td>
+              <td className="rp-d"><FitLine max={8.5} lines={2} style={{ textAlign: "justify" }}>{desc}</FitLine></td><td></td><td></td><td></td>
             </tr>
           ))}
         </tbody>
@@ -8578,9 +8663,9 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
       </table>
 
       <div className="rp-sg">
-        <div><div style={{ minHeight: "5mm", fontWeight: 600, fontSize: "9pt" }}>{student.responsibleTeacher || ""}</div><div className="rp-line"></div>শ্রেণি শিক্ষক</div>
-        <div><div style={{ minHeight: "5mm" }}></div><div className="rp-line"></div>অভিভাবক</div>
-        <div><div style={{ minHeight: "5mm", fontWeight: 600, fontSize: "9pt" }}>{config.principalName || ""}</div><div className="rp-line"></div>প্রধান শিক্ষক</div>
+        <div><div className="rp-simg"></div><div className="rp-line"></div><div className="rp-sname">{student.responsibleTeacher || ""}</div><div className="rp-desg">শ্রেণি শিক্ষক</div></div>
+        <div><div className="rp-simg"></div><div className="rp-line"></div><div className="rp-sname"></div><div className="rp-desg">অভিভাবক</div></div>
+        <div><div className="rp-simg">{config.principalSignUrl && <img src={config.principalSignUrl} alt="" />}</div><div className="rp-line"></div><div className="rp-sname">{config.principalName || ""}</div><div className="rp-desg">প্রধান শিক্ষক</div></div>
       </div>
     </div>
   );
@@ -8601,7 +8686,7 @@ function ProgressReportTab({ data, config }) {
   const [pickedId, setPickedId] = useState("");
   const [className, setClassName] = useState(PR_CLASS);
   const [examSel, setExamSel] = useState("all");
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
 
   const progressIndex = {};
   progressRows.forEach(r => { if (r.className === PR_CLASS) progressIndex[`${r.month}|${r.year}|${r.studentId}`] = r; });
@@ -8714,7 +8799,7 @@ function ProgressEvalTab({ data, save, config }) {
   const [formOpen, setFormOpen] = useState(false);   // the form shows on click, hides on the next click
   const [className, setClassName] = useState("");
   const [month, setMonth] = useState("");
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
   const [grid, setGrid] = useState({});               // { studentId: { attend: "ক", c1: "খ", … } }
   const [saving, setSaving] = useState(false);
 
@@ -8830,7 +8915,7 @@ function ResultTab({ data, config }) {
 
   const [className, setClassName] = useState("");
   const [examName, setExamName] = useState(EXAM_NAME_OPTIONS[0]);
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
   const [view, setView] = useState("published");
 
   const classSubjects = getClassSubjects(subjectGroups, className, year);
@@ -8981,7 +9066,7 @@ function MarksheetTab({ data, config }) {
   const [mode, setMode] = useState("single");
   const [className, setClassName] = useState("");
   const [examName, setExamName] = useState(EXAM_NAME_OPTIONS[0]);
-  const [year, setYear] = useState(String(CURRENT_YEAR));
+  const [year, setYear] = useState(defaultAcademicYear(data.students, data.promotions));
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
 
