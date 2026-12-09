@@ -71,6 +71,7 @@ input,select,textarea{font-family:inherit;}
   z-index:50;
   box-shadow:var(--shadow-sm);
   padding:18px 26px;
+  max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 .menubar-row{
   display:flex;
@@ -232,6 +233,18 @@ input,select,textarea{font-family:inherit;}
 .pie-footer{width:100%;text-align:center;font-size:12.5px;font-weight:700;background:var(--paper);border-radius:8px;padding:8px 10px;}
 .dash-info td{padding:9px 14px;}
 @media(max-width:900px){.dash-split{grid-template-columns:1fr;}}
+/* Computer: the Class-wise box is exactly as tall as the Teacher box; "All" opens it to its full height. */
+.dash-class-toggle{display:none;}
+@media(min-width:901px){
+  .dash-split{align-items:stretch;}
+  .dash-split.open{align-items:start;}
+  .dash-class-card{position:relative;}
+  .dash-class-card.collapsed{overflow:hidden;}
+  .dash-class-card.collapsed .dash-class-inner{position:absolute;top:0;left:0;right:0;bottom:44px;overflow:hidden;}
+  .dash-class-toggle{display:block;width:100%;border:0;border-top:1px solid var(--line);background:var(--paper);color:var(--moss-deep);font-weight:700;font-size:13px;padding:11px 12px;cursor:pointer;}
+  .dash-class-toggle:hover{background:var(--moss-tint);}
+  .dash-class-card.collapsed .dash-class-toggle{position:absolute;left:0;right:0;bottom:0;height:44px;padding:0 12px;}
+}
 @media(max-width:640px){.sync-pill:not(.is-error){display:none;}}
 .lang-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-raised);}
 .lang-toggle button{border:none;background:transparent;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:0.04em;color:var(--slate-soft);}
@@ -376,8 +389,8 @@ input,select,textarea{font-family:inherit;}
 .pr-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;flex:0 0 auto;margin-bottom:3mm;}
 .pr-table th,.pr-table td{border:1px solid #000;padding:0 1.2mm;text-align:center;vertical-align:middle;}
 .pr-table td.pr-ind{text-align:left;line-height:1.25;overflow:hidden;white-space:nowrap;}
-.pr-table tbody tr{height:7.6mm;}
-.pr-table thead tr{height:23mm;}
+.pr-table tbody tr{height:7.4mm;}
+.pr-table thead tr{height:21mm;}
 .pr-table thead th{padding:0;}
 .pr-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:800;font-size:9pt;margin:0 auto;color:#000;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
 @supports (writing-mode:sideways-lr){.pr-vert{writing-mode:sideways-lr;transform:none;}}
@@ -386,7 +399,7 @@ input,select,textarea{font-family:inherit;}
 .rp-card th:not(.rp-bar){background:#fff;}
 .pr-table .pr-g{font-weight:800;font-size:10.5pt;}
 .pr-table .pr-term{font-weight:800;font-size:10pt;}
-.pr-sign{margin-top:auto;flex:0 0 auto;display:flex;justify-content:space-between;padding:0 28mm;font-size:11pt;}
+.pr-sign{margin-top:auto;margin-bottom:4mm;flex:0 0 auto;display:flex;justify-content:space-between;padding:0 28mm;font-size:11pt;}
 .pr-sign > div{text-align:center;min-width:55mm;}
 .pr-sign .pr-simg{height:10mm;display:flex;align-items:flex-end;justify-content:center;}
 .pr-sign .pr-simg img{max-height:10mm;max-width:45mm;object-fit:contain;}
@@ -420,8 +433,9 @@ input,select,textarea{font-family:inherit;}
 .rp-qual{width:100%;font-size:8.2pt;margin-top:2.5mm;}
 .rp-qual td.rp-d{text-align:justify;line-height:1.3;white-space:normal;overflow:hidden;}
 .rp-cm{width:100%;margin-top:3mm;text-align:center;font-weight:800;font-size:9pt;}
-.rp-sg{position:absolute;left:0;right:0;bottom:0.5mm;display:flex;justify-content:space-between;padding:0 6mm;font-size:10pt;font-weight:800;}
+.rp-sg{position:absolute;left:0;right:0;bottom:4mm;display:flex;justify-content:space-between;padding:0 6mm;font-size:10pt;font-weight:800;}
 .rp-sg div{text-align:center;min-width:42mm;}
+.rp-powered,.pr-powered{position:absolute;right:0;bottom:-3mm;font-size:6.5pt;font-weight:400;color:#000;line-height:1;white-space:nowrap;}
 .rp-sg .rp-line{border-top:1px solid #000;margin:0.3mm 0 0.5mm;}
 .rp-sg .rp-simg{height:7mm;display:flex;align-items:flex-end;justify-content:center;}
 .rp-sg .rp-simg img{max-height:7mm;max-width:40mm;object-fit:contain;}
@@ -437,12 +451,14 @@ input,select,textarea{font-family:inherit;}
   .pr-scroll{background:#d9dee5;padding:16px;}
   .pr-card{width:calc(271mm + 25.4mm);height:calc(182mm + 25.4mm);padding:12.7mm;border:0;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
   .rp-card{width:calc(184mm + 25.4mm);height:calc(271mm + 25.4mm);padding:12.7mm;border:0;box-shadow:0 2px 18px rgba(27,35,44,0.22);}
-  .rp-sg{left:12.7mm;right:12.7mm;bottom:calc(0.5mm + 12.7mm);}
+  .rp-sg{left:12.7mm;right:12.7mm;bottom:calc(4mm + 12.7mm);}
+  .rp-powered,.pr-powered{right:12.7mm;bottom:9.7mm;}
 }
 @media print{
   .pr-scroll{overflow:visible;}
   .pr-card{border:0;margin:0 auto;break-after:page;page-break-after:always;}
   .pr-card:last-child{break-after:auto;page-break-after:auto;}
+  .rp-card,.pr-card{overflow:visible;}
   .rp-card{border:0;margin:0 auto;break-after:page;page-break-after:always;}
   .rp-card:last-child{break-after:auto;page-break-after:auto;}
   .stu-all-table .stu-pc{display:table-cell;}
@@ -454,6 +470,9 @@ input,select,textarea{font-family:inherit;}
 }
 
 @media print{ .table-wrap{overflow:visible !important;} }
+/* Logo boxes: no background colour behind the logo */
+.menubar-brand-mark,.menubar-brand-logo,.menubar-desktop-logo,.dash-hero-logo,.adm-header-logo,.inv-header-logo,.acp-logo,.status-logo,.rp-logo,.pr-logo,.protyon-header-logo{background:none !important;box-shadow:none !important;}
+.menubar-brand-mark{color:var(--gold) !important;}
 /* Crisp, fully-black table headers on every printed form/report (no grey/faded header text) */
 @media print{
   thead th,table th{color:#000 !important;opacity:1 !important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
@@ -643,7 +662,8 @@ tbody tr:last-child td{border-bottom:none;}
 /* ===== Dashboard hero ===== */
 .content{overflow-x:clip;}
 .dash-hero{position:relative;border-radius:0;overflow:hidden;width:100vw;max-width:100vw;margin:-26px 0 22px calc(50% - 50vw);min-height:200px;height:clamp(200px,30vw,460px);background:linear-gradient(135deg,var(--moss-deep),var(--moss));box-shadow:var(--shadow-md);}
-.dash-hero img.dash-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.dash-hero img.dash-hero-bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) brightness(0.85);}
+.dash-hero img.dash-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
 .dash-hero-text{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:14px;padding:18px max(22px,calc(50vw - 470px));color:#fff;}
 .dash-hero-logo{width:64px;height:64px;flex:0 0 64px;border-radius:12px;background:rgba(255,255,255,0.92);padding:5px;object-fit:contain;}
 .dash-hero-name{font-size:clamp(18px,3vw,30px);font-weight:800;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.45);overflow-wrap:anywhere;}
@@ -1711,6 +1731,7 @@ const EMPTY_STORE_DATA = { students: [], teachers: [], finance: [], fees: [], co
 function useDataStore(config) {
   const cached = loadCachedData(config.sheetsUrl);
   const [data, setData] = useState(cached || EMPTY_STORE_DATA);
+  try { const idx = {}; (data.students || []).forEach(st => { idx[st.id] = st; }); STU_INDEX = idx; } catch (e) {}
   // idle | loading | ready | error | offline — when a cached copy exists we start at "ready"
   // (showing stale-but-usable data immediately) instead of "loading" (which would show a blank/
   // syncing state even though the screen already has something useful to display).
@@ -2084,6 +2105,11 @@ function getLang() { try { return localStorage.getItem("sms_lang_v1") === "bn" ?
 // Roll number follows the language: Bangla digits in BN, English digits in EN.
 const rollText = (v) => (v === undefined || v === null || v === "" ? "" : getLang() === "bn" ? toBnDigits(v) : String(v).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
 const langPick = (bn, en) => ((getLang() === "bn" ? (bn || en) : (en || bn)) || "");
+// Student name for display everywhere: Bangla name in BN mode, English name in EN mode (falls back to the other one if missing).
+const stuName = (s) => (s ? langPick(s.nameBn, s.name) : "");
+// Saved records (invoices etc.) only keep a copy of the name; this looks the live student up by internal id so the name still follows the language.
+let STU_INDEX = {};
+const stuNameById = (id, fallback) => { const s = STU_INDEX[id]; return s ? stuName(s) : (fallback || ""); };
 // Every date follows the selected language: Bangla digits + Bangla month in BN, English in EN.
 function fmtDate(d) {
   if (!d) return "—";
@@ -2943,6 +2969,7 @@ function PieChart({ data, centerLabel, centerValue, footer }) {
 }
 
 function Dashboard({ data, config, lang }) {
+  const [classAll, setClassAll] = useState(false);
   // News ticker: every notice (newest first) — headline + date, one after another, looping.
   const tickerNotices = (data.notices || []).filter(n => n && n.title).slice()
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 30);
@@ -3039,6 +3066,7 @@ function Dashboard({ data, config, lang }) {
       )}
       {config.heroImageUrl && (
         <div className="dash-hero">
+          <img className="dash-hero-bg" src={config.heroImageUrl} alt="" aria-hidden="true" />
           <img className="dash-hero-img" src={config.heroImageUrl} alt="" />
         </div>
       )}
@@ -3063,7 +3091,7 @@ function Dashboard({ data, config, lang }) {
         </div>
       </div>
 
-      <div className="dash-split">
+      <div className={`dash-split ${classAll ? "open" : ""}`}>
       <div className="card" style={{ padding: 0 }}>
         <h3 style={{ fontSize: 15, padding: "16px 18px 4px" }}>Teacher Information</h3>
         <PieChart
@@ -3074,7 +3102,8 @@ function Dashboard({ data, config, lang }) {
           ]} />
       </div>
 
-      <div className="card" style={{ padding: 0 }}>
+      <div className={`card dash-class-card ${classAll ? "open" : "collapsed"}`} style={{ padding: 0 }}>
+        <div className="dash-class-inner">
         <h3 style={{ fontSize: 15, padding: "16px 18px 4px" }}>Class-wise Information</h3>
         <PieChart
           centerLabel="Students" centerValue={totalAll}
@@ -3083,6 +3112,8 @@ function Dashboard({ data, config, lang }) {
             return { label: classLabel(c), value: r.total, color: PIE_COLORS[i % PIE_COLORS.length], sub: `Boys ${r.boys} · Girls ${r.girls}` };
           })}
           footer={`Total ${totalAll} — Boys ${totalBoys} · Girls ${totalGirls}`} />
+        </div>
+        <button type="button" className="dash-class-toggle" onClick={() => setClassAll(v => !v)}>{classAll ? (lang === "bn" ? "কম দেখুন ▲" : "Show less ▲") : (lang === "bn" ? "সব ▼" : "All ▼")}</button>
       </div>
       </div>
     </div>
@@ -3477,7 +3508,7 @@ function StudentAgeModal({ students, promotions, config, onClose }) {
                   <td>{i + 1}</td>
                   <td className="mono">{s.studentId || "—"}</td>
                   <td className="mono">{current.roll || "—"}</td>
-                  <td>{s.name}</td>
+                  <td>{stuName(s)}</td>
                   <td>{current.className || "—"}</td>
                   <td>{current.section || "—"}</td>
                   <td>{s.gender || "—"}</td>
@@ -3760,7 +3791,7 @@ function DeletedStudentsTab({ deletedStudents, save, remove, config }) {
                     </div>
                   </td>
                   <td className="mono">{s.studentId || "—"}</td>
-                  <td>{s.name}</td>
+                  <td>{stuName(s)}</td>
                   <td>{s.className || "—"}</td>
                   <td>{s.section || "—"}</td>
                   <td>{s.deletedAt ? fmtDate(s.deletedAt) : "—"}</td>
@@ -3829,7 +3860,7 @@ function PromotionTab({ students, promotions, save, config, formOpen, setFormOpe
                 {filtered.map(({ student, current }) => (
                   <tr key={student.id}>
                     <td className="mono">{student.studentId}</td>
-                    <td>{student.name}</td>
+                    <td>{stuName(student)}</td>
                     <td>{current.className || "—"}</td>
                     <td>{current.section || "—"}</td>
                     <td>{current.subjectGroup || "—"}</td>
@@ -3926,7 +3957,7 @@ function PromotionFormModal({ students, promotions, save, onClose }) {
                 {promoted.map(p => (
                   <tr key={p.id}>
                     <td className="mono">{p.studentId}</td>
-                    <td>{p.name}</td>
+                    <td>{stuNameById(p.studentId, p.name)}</td>
                     <td>{p.className}</td>
                     <td>{p.section}</td>
                     <td>{p.subjectGroup}</td>
@@ -3960,7 +3991,7 @@ function PromotionFormModal({ students, promotions, save, onClose }) {
                   {candidates.map(({ student, current }) => (
                     <tr key={student.id}>
                       <td className="mono">{student.studentId}</td>
-                      <td>{student.name}</td>
+                      <td>{stuName(student)}</td>
                       <td className="mono">{current.roll || "—"}</td>
                       <td>{current.section || "—"}</td>
                       <td>{current.subjectGroup || "—"}</td>
@@ -4002,7 +4033,7 @@ function StudentPicker({ students, label, onPick }) {
       </Field>
       <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 8 }}>
         {filtered.slice(0, 30).map(s => (
-          <button key={s.id} className="chip" onClick={() => onPick(s)}>{s.name} · {s.className}{s.section} · <span className="mono">{s.studentId}</span></button>
+          <button key={s.id} className="chip" onClick={() => onPick(s)}>{stuName(s)} · {s.className}{s.section} · <span className="mono">{s.studentId}</span></button>
         ))}
         {students.length === 0 && <EmptyState title="No students yet" sub="Add an admission first." />}
       </div>
@@ -4063,7 +4094,7 @@ function ClassHistoryTab({ students, classHistories, promotions, save, remove, c
               {rows.map(({ h, student }, i) => (
                 <tr key={h.id || i}>
                   <td className="mono">{student.studentId}</td>
-                  <td>{student.name}</td>
+                  <td>{stuName(student)}</td>
                   <td>{h.className}</td>
                   <td>{h.section}</td>
                   <td>{h.subjectGroup || "—"}</td>
@@ -4156,7 +4187,7 @@ function ActivationTab({ students, promotions, activations, save, config }) {
               {rows.map(({ a, student }, i) => (
                 <tr key={a.id || i}>
                   <td className="mono">{student.studentId}</td>
-                  <td>{student.name}</td>
+                  <td>{stuName(student)}</td>
                   <td>{a.className}</td>
                   <td>{a.section}</td>
                   <td className="mono">{a.roll || "—"}</td>
@@ -4291,7 +4322,7 @@ function OfficeInformationTab({ students, promotions, classHistories, config }) 
               {rows.map(({ student, entry }) => (
                 <tr key={student.id}>
                   <td className="mono">{student.studentId}</td>
-                  <td>{student.name}</td>
+                  <td>{stuName(student)}</td>
                   <td className="mono">{entry.roll || "—"}</td>
                   <td>{entry.section}</td>
                   <td>{student.guardianName || "—"}</td>
@@ -4376,7 +4407,7 @@ function FeeInvoiceModule({ data, save, remove, config }) {
                 {filteredInvoices.map(inv => (
                   <tr key={inv.id}>
                     <td className="mono">{inv.invoiceNo}</td>
-                    <td>{inv.studentName}</td>
+                    <td>{stuNameById(inv.studentId, inv.studentName)}</td>
                     <td>{inv.className} — {inv.section}</td>
                     <td>{fmtDate(inv.date)}</td>
                     <td style={{ textAlign: "right" }} className="mono">৳{money(inv.subtotal != null ? inv.subtotal : inv.totalCharged)}</td>
@@ -4467,7 +4498,7 @@ function InvoiceListPrintModal({ invoices, students, config, onClose }) {
           {matches.length > 0 && (
             <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
               {matches.map(s => (
-                <button key={s.id} className={`chip ${selectedStudent && selectedStudent.id === s.id ? "active" : ""}`} onClick={() => { setSelectedStudent(s); setQuery(""); }}>{s.name} · {s.className}{s.section}</button>
+                <button key={s.id} className={`chip ${selectedStudent && selectedStudent.id === s.id ? "active" : ""}`} onClick={() => { setSelectedStudent(s); setQuery(""); }}>{stuName(s)} · {s.className}{s.section}</button>
               ))}
             </div>
           )}
@@ -4490,7 +4521,7 @@ function InvoiceListPrintModal({ invoices, students, config, onClose }) {
                 {rows.map(inv => (
                   <tr key={inv.id}>
                     <td className="mono">{inv.invoiceNo}</td>
-                    <td>{inv.studentName}</td>
+                    <td>{stuNameById(inv.studentId, inv.studentName)}</td>
                     <td>{inv.className} — {inv.section}</td>
                     <td>{fmtDate(inv.date)}</td>
                     <td style={{ textAlign: "right" }} className="mono">৳{money(inv.subtotal != null ? inv.subtotal : inv.totalCharged)}</td>
@@ -4566,7 +4597,7 @@ function InvoiceDocPrint({ config, student, invoiceNo, date, rows, subtotal, wai
         <FieldRow name="Date" value={fmtDate(date)} />
         <FieldRow name="Student ID" value={<span className="mono">{(student && student.studentId) || "—"}</span>} />
         <FieldRow name="Roll" value={(student && student.roll) || "—"} />
-        <FieldRow name="Name" value={(student && student.name) || "—"} />
+        <FieldRow name="Name" value={(student && stuName(student)) || "—"} />
         <FieldRow name="Class" value={(student && student.className) || "—"} />
       </div>
 
@@ -4857,7 +4888,7 @@ function StudentInvoiceModal({ students, initialStudent, config, feeRules, invoi
           <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
             {matches.map(s => { const c = getCurrentStatus(s, promotions); return (
               <button key={s.id} className="btn" style={{ justifyContent: "flex-start", textAlign: "left" }} onClick={() => setSelected(s)}>
-                <strong style={{ marginRight: 8 }}>{s.name}</strong>
+                <strong style={{ marginRight: 8 }}>{stuName(s)}</strong>
                 <span style={{ color: "var(--slate-soft)", fontSize: 12.5 }}>{c.className}{c.section} · Roll {c.roll || "—"} · <span className="mono">{s.studentId}</span></span>
               </button>
             ); })}
@@ -4869,7 +4900,7 @@ function StudentInvoiceModal({ students, initialStudent, config, feeRules, invoi
         <div>
           <div className="grid grid-2" style={{ marginBottom: 18 }}>
             <div className="kv-row"><span className="k">Student ID</span><span className="v mono">{selected.studentId || "—"}</span></div>
-            <div className="kv-row"><span className="k">Student</span><span className="v">{selected.name}</span></div>
+            <div className="kv-row"><span className="k">Student</span><span className="v">{stuName(selected)}</span></div>
             <div className="kv-row"><span className="k">Class / Section</span><span className="v">{current.className} — {current.section}</span></div>
             <div className="kv-row"><span className="k">Roll</span><span className="v">{current.roll || "—"}</span></div>
           </div>
@@ -4926,7 +4957,7 @@ function StudentInvoiceModal({ students, initialStudent, config, feeRules, invoi
 // InvoiceDocPrint/FeeInvoicePrintDoc expect — shared by the print/reprint modal and by the
 // list's Share/Download-image actions so both render byte-for-byte the same invoice.
 function savedInvoiceToProps(invoice) {
-  const student = { studentId: invoice.studentDisplayId, name: invoice.studentName, className: invoice.className, roll: invoice.roll, photoUrl: invoice.photoUrl };
+  const student = { studentId: invoice.studentDisplayId, name: stuNameById(invoice.studentId, invoice.studentName), className: invoice.className, roll: invoice.roll, photoUrl: invoice.photoUrl };
   const legacyRows = !Array.isArray(invoice.rows) && Array.isArray(invoice.breakdownSnapshot)
     ? invoice.breakdownSnapshot.map((r, i) => ({ no: i + 1, description: r.head, amountDue: r.due, waiver: r.waived, payment: r.paid }))
     : null;
@@ -5742,7 +5773,7 @@ function CardTypeFlow({ type, students, promotions, config, onBack }) {
               {matches.length > 0 && (
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {matches.map(s => (
-                    <button key={s.id} className={`chip ${selected && selected.id === s.id ? "active" : ""}`} onClick={() => { setSelected(s); setQuery(""); }}>{s.name} · {s.className}{s.section}</button>
+                    <button key={s.id} className={`chip ${selected && selected.id === s.id ? "active" : ""}`} onClick={() => { setSelected(s); setQuery(""); }}>{stuName(s)} · {s.className}{s.section}</button>
                   ))}
                 </div>
               )}
@@ -5936,7 +5967,7 @@ function CertificateFormModal({ students, promotions, certificates, config, onSa
           <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
             {matches.map(s => { const c = getCurrentStatus(s, promotions); return (
               <button key={s.id} className="btn" style={{ justifyContent: "flex-start", textAlign: "left" }} onClick={() => setSelected(s)}>
-                <strong style={{ marginRight: 8 }}>{s.name}</strong>
+                <strong style={{ marginRight: 8 }}>{stuName(s)}</strong>
                 <span style={{ color: "var(--slate-soft)", fontSize: 12.5 }}>{c.className}{c.section} · <span className="mono">{s.studentId}</span></span>
               </button>
             ); })}
@@ -6244,7 +6275,7 @@ function TeacherFormModal({ teacher, onClose, onSave, config, teacherFeeRules })
         <Field label="Status"><select value={form.status} onChange={set("status")}><option>Active</option><option>Resigned</option><option>On Leave</option></select></Field>
         {form.status === "Resigned" && <Field label="Resign Date"><input type="date" value={(form.resignDate || "").slice(0, 10)} onChange={set("resignDate")} /></Field>}
         <PhotoBox label="Teacher Photo" folder="teachers" config={config} existingUrl={form.photoUrl} onUploaded={(url) => setForm(f => ({ ...f, photoUrl: url }))} />
-        <PhotoBox label="Teacher Signature Image" folder="signatures" config={config} existingUrl={form.signatureUrl} onUploaded={(url) => setForm(f => ({ ...f, signatureUrl: url }))} />
+        <PhotoBox label="Teacher Signature Image" folder="signatures" config={config} preserveTransparency existingUrl={form.signatureUrl} onUploaded={(url) => setForm(f => ({ ...f, signatureUrl: url }))} />
       </div>
 
       {!TEACHER_ADDRESS_FIELDS.some(f => form[addrKey("present", f)] || form[addrKey("permanent", f)]) && form.address ? (
@@ -7249,7 +7280,7 @@ function DueModule({ data, config, initialTab }) {
                     <tr key={s.id}>
                       <td className="mono">{s.studentId || "—"}</td>
                       <td className="mono">{s.roll || "—"}</td>
-                      <td>{s.name}</td>
+                      <td>{stuName(s)}</td>
                       <td>{s.section}</td>
                       {allHeadsInView.map(h => {
                         const due = sumBy(s.breakdown.filter(b => b.head === h), b => b.due);
@@ -7950,10 +7981,8 @@ function SubjectRows({ rows, onChange }) {
                 {CONTINUOUS_PARTS.map(p => (
                   <td key={p.key}><input type="number" min="0" value={r[p.key] === undefined ? "" : r[p.key]} placeholder="মান" title={p.label} style={numStyle} onChange={(e) => updateRow(i, { [p.key]: e.target.value })} /></td>
                 ))}
-                <td>
-                  {isMain
-                    ? <input type="number" min="0" value={r.summative === undefined ? "" : r.summative} placeholder="মান" title="সামষ্টিক মূল্যায়ণ" style={numStyle} onChange={(e) => updateRow(i, { summative: e.target.value })} />
-                    : <div style={{ textAlign: "center", color: "var(--slate-soft)" }}>—</div>}
+                <td style={isMain ? undefined : { background: "var(--paper)" }}>
+                  {isMain && <input type="number" min="0" value={r.summative === undefined ? "" : r.summative} placeholder="মান" title="সামষ্টিক মূল্যায়ণ" style={numStyle} onChange={(e) => updateRow(i, { summative: e.target.value })} />}
                 </td>
                 <td className="mono" style={{ textAlign: "center", fontWeight: 600, color: subjectPartsSum(r) === subjectRowTotal(r) ? undefined : "var(--red)" }} title={`যোগফল ${subjectPartsSum(r)} / পূর্ণমান ${subjectRowTotal(r)}`}>{subjectPartsSum(r)}/{subjectRowTotal(r)}</td>
               </tr>
@@ -8034,7 +8063,7 @@ function SubjectListDocModal({ group, config, onClose }) {
                 <td style={{ textAlign: "left" }}>{r.name}</td>
                 <td style={{ textAlign: "left" }}>{r.category}</td>
                 {CONTINUOUS_PARTS.map(p => <td key={p.key} style={{ textAlign: "center" }}>{r[p.key] === undefined || r[p.key] === "" ? "—" : r[p.key]}</td>)}
-                <td style={{ textAlign: "center" }}>{hasSummative(r) ? (r.summative === undefined || r.summative === "" ? "—" : r.summative) : "—"}</td>
+                <td style={{ textAlign: "center" }}>{hasSummative(r) ? (r.summative === undefined || r.summative === "" ? "—" : r.summative) : ""}</td>
                 <td style={{ textAlign: "center", fontWeight: 600 }}>{subjectRowTotal(r)}</td>
               </tr>
             ))}
@@ -8175,7 +8204,7 @@ function MarksEntryTab({ data, save, config }) {
                   {classStudents.map(st => (
                     <tr key={st.id}>
                       <td className="mono">{st.studentId}</td>
-                      <td>{st.name}</td>
+                      <td>{stuName(st)}</td>
                       <td>{st.roll}</td>
                       <td>{st.section}</td>
                       {classSubjects.map(sub => {
@@ -8295,7 +8324,7 @@ function AttendanceTab({ data, save, config }) {
                   {classStudents.map(s => (
                     <tr key={s.id}>
                       <td className="mono">{s.studentId}</td>
-                      <td>{s.name}</td>
+                      <td>{stuName(s)}</td>
                       <td>{s.roll}</td>
                       <td className="mono" style={{ textAlign: "center", color: "var(--slate-soft)" }}>{totalClass || "—"}</td>
                       <td style={{ textAlign: "center" }}>
@@ -8381,7 +8410,7 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
         <div className="pr-photo">{student.photoUrl ? <img src={student.photoUrl} alt="" /> : <span>শিক্ষার্থী<br />ছবি</span>}</div>
       </div>
       <div className="pr-info">
-        <span>শিশুর নাম: {student.nameBn || student.name}</span>
+        <span>শিশুর নাম: {stuName(student)}</span>
         <span>শ্রেণি: {PR_CLASS}</span>
         <span>রোল: {toBnDigits(student.roll)}</span>
       </div>
@@ -8396,7 +8425,7 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
             <th></th>
             <th style={{ fontSize: "13pt", fontWeight: 800 }}>অগ্রগতি পরিমাপ সূচক</th>
             {PROGRESS_MONTHS.map(m => <th key={m}><div className="pr-vert">{m}</div></th>)}
-            <th colSpan={3}><div className="pr-vert">প্রান্তিক মূল্যায়ণ</div></th>
+            <th colSpan={3} style={{ fontSize: "10pt", fontWeight: 800 }}>প্রান্তিক মূল্যায়ণ</th>
           </tr>
         </thead>
         <tbody>
@@ -8405,7 +8434,7 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
             return (
               <tr key={it.key}>
                 <td style={{ fontWeight: 700 }}>{toBnDigits(i + 1)}</td>
-                <td className="pr-ind"><FitLine max={9} lines={2}>{it.key === "attend" ? it.label : it.label + "।"}</FitLine></td>
+                <td className="pr-ind"><FitLine max={8.5} lines={2} style={{ lineHeight: 1.15 }}>{it.key === "attend" ? it.label : it.label + "।"}</FitLine></td>
                 {PROGRESS_MONTHS.map(m => <td key={m} className="pr-g">{monthVal(m, it.key)}</td>)}
                 {r === 0 && <td colSpan={3} className="pr-term">{PR_TERM_LABELS[g]}</td>}
                 {r === 1 && PR_SUBJECTS.map(s => <td key={s.label} className="pr-term">{s.label}</td>)}
@@ -8419,6 +8448,7 @@ function PrePrimaryProgressCard({ student, config, year, progressIndex, marksRow
         <div><div className="pr-simg"></div><div className="pr-line"></div><div className="pr-sname">{student.responsibleTeacher || ""}</div><div className="pr-desg">সহকারী শিক্ষক</div></div>
         <div><div className="pr-simg">{config.principalSignUrl && <img src={config.principalSignUrl} alt="" />}</div><div className="pr-line"></div><div className="pr-sname">{config.principalName || ""}</div><div className="pr-desg">প্রধান শিক্ষক</div></div>
       </div>
+      <div className="pr-powered">@PoweredBy: AM Shahed: 01605-721296</div>
     </div>
   );
 }
@@ -8509,9 +8539,9 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
   const nCols = one ? 6 : 9;
   const summLabel = PR_LOWER_PAIR.includes(cls) ? "সামষ্টিক- ৫০" : "সামষ্টিক- ৭০";
   const examLabel = one ? PR_TERM_LABELS[ti1] : "বার্ষিক";
-  const qrText = [`নাম: ${student.nameBn || student.name}`, `শ্রেণি: ${cls}`, `রোল: ${student.roll}`, `পরীক্ষা: ${examLabel}`, d.totalAvg !== null ? `মোট: ${d.totalAvg}` : "", tot ? `শিখন অর্জন: ${tot.label}` : "", d.merit ? `মেধাক্রম: ${d.merit}` : ""].filter(Boolean).join(", ");
+  const qrText = [`নাম: ${stuName(student)}`, `শ্রেণি: ${cls}`, `রোল: ${student.roll}`, `পরীক্ষা: ${examLabel}`, d.totalAvg !== null ? `মোট: ${d.totalAvg}` : "", tot ? `শিখন অর্জন: ${tot.label}` : "", d.merit ? `মেধাক্রম: ${d.merit}` : ""].filter(Boolean).join(", ");
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data=${encodeURIComponent(qrText)}`;
-  const phones = Array.isArray(config.schoolPhones) ? config.schoolPhones.filter(Boolean).join(", ") : (config.schoolPhones || "");
+  const phones = Array.isArray(config.schoolPhones) ? (config.schoolPhones.filter(Boolean)[0] || "") : String(config.schoolPhones || "").split(/[,;\n]/)[0].trim();
   const addr = config.schoolAddressBn || config.schoolAddress || "";
   const line2 = [config.establishedYear ? `স্থাপিত- ${toBnDigits(config.establishedYear)} খ্রিঃ` : "", config.schoolEmail ? `E-mail:${config.schoolEmail}` : "", phones ? toBnDigits(phones) : ""].filter(Boolean).join(" | ");
   const A = (ti) => d.attend[ti];
@@ -8531,7 +8561,7 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
         <table className="rp-info">
           <colgroup><col style={{ width: "28mm" }} />{[0, 1, 2, 3, 4, 5].map(i => <col key={i} style={{ width: "16mm" }} />)}</colgroup>
           <tbody>
-            <tr><td>শিক্ষার্থীর নাম</td><td colSpan={6}>{student.nameBn || student.name}</td></tr>
+            <tr><td>শিক্ষার্থীর নাম</td><td colSpan={6}>{stuName(student)}</td></tr>
             <tr><td>শ্রেণি</td><td colSpan={2} style={{ textAlign: "center" }}>{cls}</td><td style={{ textAlign: "center" }}>রোল</td><td style={{ textAlign: "center" }}>{toBnDigits(student.roll)}</td><td style={{ textAlign: "center" }}>শাখা</td><td style={{ textAlign: "center" }}>{student.section || ""}</td></tr>
             <tr><td>উপস্থিতি</td>{PR_TERM_LABELS.map(l => <td key={l} colSpan={2} style={{ textAlign: "center" }}>{l}</td>)}</tr>
             <tr><td>মোট কার্যদিবস</td>{[0, 1, 2].map(ti => <td key={ti} colSpan={2} style={{ textAlign: "center" }}>{A(ti) ? bnv(A(ti).totalClass) : ""}</td>)}</tr>
@@ -8574,11 +8604,11 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
               <th key={i + h}>{vert ? <div className="pr-vert" style={{ fontSize: "7.5pt" }}>{h}</div> : <div style={{ fontSize: "7.5pt", fontWeight: 800, lineHeight: 1.2 }}>মোট:<br />১০০</div>}</th>
             )))}
             <th><div className="pr-vert" style={{ fontSize: one ? "8pt" : "7pt" }}>{one ? "সর্বোচ্চ" : "মোট প্রাপ্ত নম্বর"}</div></th>
-            <th style={{ fontWeight: 400 }}>গড়</th>
-            <th style={{ fontWeight: 400 }}>গ্রেড</th>
+            <th style={{ fontWeight: 800 }}>গড়</th>
+            <th style={{ fontWeight: 800 }}>গ্রেড</th>
             <th><div className="pr-vert" style={{ fontSize: "8pt" }}>অবস্থান</div></th>
             <th><div className="pr-vert" style={{ fontSize: "8pt" }}>মেধাক্রম</div></th>
-            <th style={{ fontWeight: 400 }}>মন্তব্য</th>
+            <th style={{ fontWeight: 800 }}>মন্তব্য</th>
           </tr>
         </thead>
         <tbody>
@@ -8646,7 +8676,7 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
         </thead>
         <tbody>
           {PR_QUALITIES.map(([n, desc]) => (
-            <tr key={n} style={{ height: "11mm" }}>
+            <tr key={n} style={{ height: "10.5mm" }}>
               <td style={{ textAlign: "center", fontWeight: 700, overflow: "hidden" }}><FitLine max={11}>{n}</FitLine></td>
               <td className="rp-d"><FitLine max={8.5} lines={2} style={{ textAlign: "justify" }}>{desc}</FitLine></td><td></td><td></td><td></td>
             </tr>
@@ -8658,7 +8688,7 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
         <colgroup><col style={{ width: "26mm" }} /><col style={{ width: "52.67mm" }} /><col style={{ width: "52.67mm" }} /><col style={{ width: "52.67mm" }} /></colgroup>
         <tbody>
           <tr style={{ height: "7mm" }}><td rowSpan={2} style={{ fontSize: "9.5pt" }}>শ্রেণি শিক্ষকের<br />সার্বিক মতামত</td>{PR_TERM_LABELS.map(l => <td key={l}>{l}</td>)}</tr>
-          <tr style={{ height: "17mm" }}><td></td><td></td><td></td></tr>
+          <tr style={{ height: "15mm" }}><td></td><td></td><td></td></tr>
         </tbody>
       </table>
 
@@ -8667,6 +8697,7 @@ function UpperProgressCard({ student, cls, config, year, subjects, rep, termIdx 
         <div><div className="rp-simg"></div><div className="rp-line"></div><div className="rp-sname"></div><div className="rp-desg">অভিভাবক</div></div>
         <div><div className="rp-simg">{config.principalSignUrl && <img src={config.principalSignUrl} alt="" />}</div><div className="rp-line"></div><div className="rp-sname">{config.principalName || ""}</div><div className="rp-desg">প্রধান শিক্ষক</div></div>
       </div>
+      <div className="rp-powered">@PoweredBy: AM Shahed: 01605-721296</div>
     </div>
   );
 }
@@ -8738,7 +8769,7 @@ function ProgressReportTab({ data, config }) {
         )}
         {mode === "single" && matches.length > 1 && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-            {matches.map(({ s, cls }) => <button key={s.id} className={`btn btn-sm ${pickedId === s.id ? "btn-primary" : ""}`} onClick={() => setPickedId(s.id)}>{s.nameBn || s.name} — {cls}, রোল {s.roll} ({s.studentId})</button>)}
+            {matches.map(({ s, cls }) => <button key={s.id} className={`btn btn-sm ${pickedId === s.id ? "btn-primary" : ""}`} onClick={() => setPickedId(s.id)}>{stuName(s)} — {cls}, রোল {s.roll} ({s.studentId})</button>)}
           </div>
         )}
         {toShow.length > 0 && <div style={{ marginTop: 12 }}><button className="btn btn-primary" onClick={() => window.print()}><Icon.print />Print{toShow.length > 1 ? ` (${toShow.length})` : ""}</button></div>}
@@ -8877,7 +8908,7 @@ function ProgressEvalTab({ data, save, config }) {
                   <tbody>
                     {classStudents.map(s => (
                       <tr key={s.id}>
-                        <td style={{ whiteSpace: "nowrap" }}>{s.nameBn || s.name}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{stuName(s)}</td>
                         <td className="mono">{s.roll}</td>
                         {format.map(f => (
                           <td key={f.key} style={{ textAlign: "center" }}>
@@ -8977,7 +9008,7 @@ function PublishedResultSheet({ results, className, examName, year, config }) {
             {results.map(r => (
               <tr key={r.student.id}>
                 <td className="mono">{r.student.studentId}</td>
-                <td>{r.student.name}</td>
+                <td>{stuName(r.student)}</td>
                 <td>{r.student.roll}</td>
                 <td>{r.student.section}</td>
                 <td className="mono" style={{ textAlign: "right" }}>{r.result.totalObtained}</td>
@@ -9029,7 +9060,7 @@ function OfficeCopyResultSheet({ results, subjects, className, examName, year, c
             {results.map(r => (
               <tr key={r.student.id}>
                 <td className="mono">{r.student.studentId}</td>
-                <td>{r.student.name}</td>
+                <td>{stuName(r.student)}</td>
                 <td>{r.student.roll}</td>
                 <td>{r.student.section}</td>
                 {r.result.subjectResults.map(sr => (
@@ -9114,7 +9145,7 @@ function MarksheetTab({ data, config }) {
           </Field>
           {matches.length > 0 && (
             <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {matches.map(s => <button key={s.id} className="chip" onClick={() => setSelected(s)}>{s.name} · Roll {s.roll}</button>)}
+              {matches.map(s => <button key={s.id} className="chip" onClick={() => setSelected(s)}>{stuName(s)} · Roll {s.roll}</button>)}
             </div>
           )}
         </div>
@@ -9151,7 +9182,7 @@ function MarksheetDoc({ student, result, attendance, rank, className, examName, 
   // regardless of whether Rank is present.
   const infoRows = [
     [["Student ID", <span className="mono">{student.studentId}</span>], ["Roll", student.roll]],
-    [["Name", student.name], ["Class", className]],
+    [["Name", stuName(student)], ["Class", className]],
     [["Section", student.section], ["Session", student.session || year]],
     [["Obtained", `${result.totalObtained} / ${result.totalFull}`], ["Total Class", attendance ? (attendance.totalClass || "—") : "—"]],
     [["Grade", <strong>{result.finalGrade}</strong>], ["Attend", attendance ? (attendance.attended || "—") : "—"]],
@@ -9562,7 +9593,7 @@ function SettingsModule({ config, setConfig, data, save, remove }) {
             <Field label="Mobile Number 1"><input type="tel" value={form.schoolPhones[0] || ""} onChange={(e) => setPhone(0, e.target.value)} placeholder="e.g. 01XXXXXXXXX" /></Field>
             <Field label="Mobile Number 2" hint="optional"><input type="tel" value={form.schoolPhones[1] || ""} onChange={(e) => setPhone(1, e.target.value)} /></Field>
             <Field label="Mobile Number 3" hint="optional"><input type="tel" value={form.schoolPhones[2] || ""} onChange={(e) => setPhone(2, e.target.value)} /></Field>
-            <PhotoBox label="Logo" folder="logo" config={form} existingUrl={form.schoolLogo} onUploaded={(url) => setForm(f => ({ ...f, schoolLogo: url }))} />
+            <PhotoBox label="Logo" folder="logo" config={form} preserveTransparency existingUrl={form.schoolLogo} onUploaded={(url) => setForm(f => ({ ...f, schoolLogo: url }))} />
             <div className="hero-photo-field">
               <PhotoBox label="Dashboard Hero Image (প্রতিষ্ঠানের ছবি)" folder="hero" config={form} existingUrl={form.heroImageUrl} maxDim={1600} onUploaded={(url) => setForm(f => ({ ...f, heroImageUrl: url }))} />
               <div className="hero-photo-actions">
@@ -9573,8 +9604,8 @@ function SettingsModule({ config, setConfig, data, save, remove }) {
             <Field label="Facebook Page URL"><input type="text" value={form.facebookUrl || ""} onChange={set("facebookUrl")} placeholder="https://facebook.com/…" /></Field>
             <Field label="YouTube Channel URL"><input type="text" value={form.youtubeUrl || ""} onChange={set("youtubeUrl")} placeholder="https://youtube.com/…" /></Field>
             <Field label="Cashier Name" hint="shown on Fee Invoice"><input type="text" value={form.cashierName || ""} onChange={set("cashierName")} /></Field>
-            <PhotoBox label="Cashier Signature Image" folder="signatures" config={form} existingUrl={form.cashierSignUrl} onUploaded={(url) => setForm(f => ({ ...f, cashierSignUrl: url }))} />
-            <PhotoBox label="Head Teacher Signature Image" folder="signatures" config={form} existingUrl={form.principalSignUrl} onUploaded={(url) => setForm(f => ({ ...f, principalSignUrl: url }))} />
+            <PhotoBox label="Cashier Signature Image" folder="signatures" config={form} preserveTransparency existingUrl={form.cashierSignUrl} onUploaded={(url) => setForm(f => ({ ...f, cashierSignUrl: url }))} />
+            <PhotoBox label="Head Teacher Signature Image" folder="signatures" config={form} preserveTransparency existingUrl={form.principalSignUrl} onUploaded={(url) => setForm(f => ({ ...f, principalSignUrl: url }))} />
             <PhotoBox label="Protyon (Certificate) Background Design" folder="certificate" config={form} existingUrl={form.certificateBgUrl} maxDim={2200} preserveTransparency onUploaded={(url) => setForm(f => ({ ...f, certificateBgUrl: url }))} />
             <p style={{ fontSize: 11, color: "var(--slate-soft)", marginTop: -8 }}>A4 Landscape, high-resolution image recommended. PNG with a transparent center (a frame/border design) is kept transparent — it won't turn black.</p>
           </div>
@@ -10244,7 +10275,7 @@ function StudentStatusPage({ studentId }) {
         <div className="status-photo-wrap">
           {student.photoUrl ? <img src={student.photoUrl} alt="" className="status-photo" /> : null}
         </div>
-        <h2 className="status-student-name">{student.name}</h2>
+        <h2 className="status-student-name">{stuName(student)}</h2>
         <div className="status-sub">{student.studentId}</div>
 
         <div className="status-section">
